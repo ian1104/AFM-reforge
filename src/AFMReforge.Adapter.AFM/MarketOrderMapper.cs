@@ -13,7 +13,7 @@ public sealed class MarketOrderMapper
             ToUInt64(GetRequiredMember(order, "Id"), "Id"),
             GetRequiredString(order, "ItemTypeId"),
             GetRequiredString(order, "ItemGroupTypeId"),
-            GetRequiredString(order, "LocationId"),
+            GetOptionalString(order, "LocationId"),
             ToByte(GetRequiredMember(order, "QualityLevel"), "QualityLevel"),
             ToByte(GetRequiredMember(order, "EnchantmentLevel"), "EnchantmentLevel"),
             ToUInt64(GetRequiredMember(order, "UnitPriceSilver"), "UnitPriceSilver"),
@@ -29,6 +29,12 @@ public sealed class MarketOrderMapper
 
     private static string GetRequiredString(object value, string name)
         => GetRequiredMember(value, name).ToString() ?? string.Empty;
+
+    // AFM's MarketOrder DTO declares LocationId as a string, but the live
+    // response can contain JSON null. Keep that observation as an empty
+    // unknown-location marker; never substitute the player's current city.
+    private static string GetOptionalString(object value, string name)
+        => GetMember(value, name)?.ToString() ?? string.Empty;
 
     private static ulong ToUInt64(object value, string name)
     {
