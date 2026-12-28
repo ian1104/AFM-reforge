@@ -33,6 +33,8 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
     private IPhotonReceiver? _receiver;
     private ILiveDevice? _selectedDevice;
     private int _captureEventObserved;
+    private CancellationTokenSource? _lifetimeCancellation;
+    private Task? _runtimeStartupTask;
     private bool _disposed;
 
     public AfmRuntimeHostedService(
@@ -46,7 +48,14 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
         _adapter.MarketResponseObserved += OnMarketResponseObserved;
     }
 
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        _lifetimeCancellation = new CancellationTokenSource();
+        _runtimeStartupTask = InitializeRuntimeAsync(_lifetimeCancellation.Token);
+        return Task.CompletedTask;
+    }
+
+    private async Task InitializeRuntimeAsync(CancellationToken cancellationToken)
     {
         try
         {
@@ -89,7 +98,7 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            throw;
+            // Host shutdown interrupted initialization; this is not a runtime failure.
         }
         catch (Exception exception)
         {
@@ -219,10 +228,22 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
         }
     }
 
-    public Task StopAsync(CancellationToken cancellationToken)
+    public async Task StopAsync(CancellationToken cancellationToken)
     {
+        _lifetimeCancellation?.Cancel();
+        if (_runtimeStartupTask is not null)
+        {
+            try
+            {
+                await _runtimeStartupTask.WaitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException) when (_lifetimeCancellation?.IsCancellationRequested == true)
+            {
+                // Expected when the host stops while reference data or capture setup is in progress.
+            }
+        }
+
         DisposeCaptureDevices();
-        return Task.CompletedTask;
     }
 
     private void DisposeCaptureDevices()
@@ -249,7 +270,9 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
         if (_disposed) return;
         _disposed = true;
         _adapter.MarketResponseObserved -= OnMarketResponseObserved;
+        _lifetimeCancellation?.Cancel();
         DisposeCaptureDevices();
+        _lifetimeCancellation?.Dispose();
         _core?.Dispose();
         _referenceClient?.Dispose();
         _publicClient?.Dispose();
