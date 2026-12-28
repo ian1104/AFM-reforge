@@ -33,6 +33,10 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
 
     <section id="page-overview" class="page active">
       <div id="overviewCards" class="grid cards"></div>
+      <div id="storageInfo" class="section panel" style="padding:16px">
+        <strong>데이터 저장 위치</strong>
+        <div class="muted" style="margin-top:6px">저장 위치를 불러오는 중...</div>
+      </div>
       <div class="section panel"><div class="section-head" style="padding:16px 16px 0"><h2>수집 응답 종류</h2></div><div id="responseKinds" style="padding:16px"></div></div>
       <div class="section panel"><div class="section-head" style="padding:16px 16px 0"><h2>데이터 처리 흐름</h2></div><div style="padding:16px" class="muted">AFM 응답 → Reforge 변환 → 관측 기록 → SQLite 저장 → 분석 → 화면 표시</div></div>
     </section>

@@ -47,7 +47,15 @@ Run the App and open:
 http://localhost:5180/
 ```
 
-The default database is `afm-reforge.db`.
+On Windows, the default database is stored persistently at:
+
+```text
+%LOCALAPPDATA%\\AFM Reforge\\afm-reforge.db
+```
+
+The database is kept outside the extracted application folder, so downloading and extracting a newer release does not erase collected market data. On first launch, an existing `afm-reforge.db` beside the older executable is copied into the persistent location if no persistent database exists yet.
+
+If a PC cafe resets the Windows user profile at logout, the database may still be removed by that environment. Back up the DB file after closing the app, or set `AFM_REFORGE_DB` to a durable location.
 
 Override it with:
 

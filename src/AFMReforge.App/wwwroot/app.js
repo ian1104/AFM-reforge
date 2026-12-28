@@ -35,6 +35,8 @@ async function loadDiagnostics(){
 async function loadOverview(){
   try{
     const x=await api("/api/overview");
+    const status=await api("/api/status");
+    $("storageInfo").innerHTML='<strong>데이터 저장 위치</strong><div class="mono" style="margin-top:8px;word-break:break-all">'+esc(status.databasePath)+'</div><div class="muted" style="margin-top:8px">앱을 새 폴더에 다시 설치해도 이 파일은 유지됩니다. 데이터 백업이 필요하면 프로그램을 종료한 뒤 위 DB 파일을 별도 위치에 복사하세요.</div>';
     $("overviewCards").innerHTML=[
       ["Stored Observations",x.observations],["Stored Records",x.records],["Known Item Types",x.itemTypes],["Known Locations",x.locations],
       ["Latest Captured At",date(x.latestCapturedAt)],["Environment",x.environment]
