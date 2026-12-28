@@ -93,7 +93,7 @@ const locationCanonical={
   "5003":"Brecilien",Brecilien:"Brecilien"
 };
 function itemInfo(id){const raw=String(id||"");const p=raw.split("_");const t=p[0]?.match(/^T([2-8])$/);const base=p.slice(1).join("_");const n=itemBaseNames[base];return{name:n?(t?tierNames[Number(t[1])]+"의 "+n:n):raw,icon:raw?"https://render.albiononline.com/v1/item/"+encodeURIComponent(raw)+".png?quality=1&size=64":""}}
-function locationKey(id){const raw=String(id??"").trim();return locationCanonical[raw]||locationCanonical[raw.replace(/^0+(?=\\d)/,"")]||raw}
+function locationKey(id){const raw=String(id??"").trim();return locationCanonical[raw]||locationCanonical[raw.replace(/^0+(?=\d)/,"")]||raw}
 function locationLabel(id){const raw=String(id??"").trim();return locationNames[raw]||locationNames[raw.replace(/^0+(?=\\d)/,"")]||(raw?("미확인 지역 ("+raw+")"):"위치 정보 없음")}
 function itemCell(id){const x=itemInfo(id);return '<div class="item-cell">'+(x.icon?'<img class="item-icon" loading="lazy" src="'+esc(x.icon)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'')+'<div><span class="item-name">'+esc(x.name)+'</span><span class="item-code">'+esc(id||"")+'</span></div></div>'}
 
