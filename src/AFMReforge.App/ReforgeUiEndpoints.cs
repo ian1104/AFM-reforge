@@ -146,6 +146,36 @@ public static class ReforgeUiEndpoints
             return Results.Ok(groups);
         });
 
+        app.MapGet("/api/price-spreads", (int? limit) =>
+        {
+            var rows = store.Query(new MarketRecordQuery(Limit: 100000));
+            var candidates = new ObservedPriceSpreadAnalyzer()
+                .Analyze(rows)
+                .Take(Math.Clamp(limit ?? 100, 1, 500))
+                .Select(x => new
+                {
+                    x.ItemTypeId,
+                    x.QualityLevel,
+                    x.EnchantmentLevel,
+                    responseKind = x.ResponseKind.ToString(),
+                    x.AuctionType,
+                    x.LocationCount,
+                    x.LowestPriceLocationId,
+                    x.LowestObservedUnitPriceSilver,
+                    x.HighestPriceLocationId,
+                    x.HighestObservedUnitPriceSilver,
+                    x.ObservedSpreadSilver,
+                    x.ObservedSpreadPercent,
+                    x.LatestCapturedAt,
+                    ageMinutes = Math.Max(0, (DateTimeOffset.UtcNow - x.LatestCapturedAt).TotalMinutes),
+                    x.RecordCount,
+                    classification = "OBSERVED_PRICE_DIFFERENCE",
+                    recommendationStatus = "RESEARCH_ONLY"
+                });
+
+            return Results.Ok(candidates);
+        });
+
         app.MapGet("/api/groups/records", (
             string itemTypeId,
             string locationId,
