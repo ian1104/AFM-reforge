@@ -180,7 +180,7 @@ public sealed class AfmMarketAdapterTests
             LocationId = "1001",
             QualityLevel = 1,
             EnchantmentLevel = 0,
-            UnitPriceSilver = 12_340_000_000L,
+            UnitPriceSilver = 12_340_000L,
             Amount = 2,
             AuctionType = "unknown",
             Expires = "2030-01-01T00:00:00Z",
