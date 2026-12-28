@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AFMReforge.Core;
+using Albion.Network;
 using AFMReforge.Adapter.AFM;
 using AlbionDataAvalonia.Network.Responses;
 
@@ -7,6 +8,16 @@ namespace AFMReforge.Adapter.AFM.Tests;
 
 public sealed class AfmMarketAdapterTests
 {
+    [Fact]
+    public void RegistersMarketSubscriptionsWithPinnedReceiverBuilder()
+    {
+        var builder = ReceiverBuilder.Create();
+
+        new AfmMarketAdapter().RegisterTypedMarketSubscriptions(builder);
+
+        Assert.NotNull(builder.Build());
+    }
+
     [Fact]
     public void MapsOffersResponseToCanonicalRecord()
     {
