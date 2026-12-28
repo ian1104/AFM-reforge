@@ -23,7 +23,12 @@ jobs:
         run: dotnet restore AFMReforge.sln
 
       - name: Build
-        run: dotnet build AFMReforge.sln --no-restore --configuration Release
+        run: |
+          dotnet build AFMReforge.sln --no-restore --configuration Release
+          dotnet build tests/AFMReforge.Infrastructure.Tests/AFMReforge.Infrastructure.Tests.csproj --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test AFMReforge.sln --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+        run: |
+          dotnet test tests/AFMReforge.Core.Tests/AFMReforge.Core.Tests.csproj --no-build --no-restore --configuration Release
+          dotnet test tests/AFMReforge.Adapter.AFM.Tests/AFMReforge.Adapter.AFM.Tests.csproj --no-build --no-restore --configuration Release
+          dotnet test tests/AFMReforge.Infrastructure.Tests/AFMReforge.Infrastructure.Tests.csproj --no-build --no-restore --configuration Release
