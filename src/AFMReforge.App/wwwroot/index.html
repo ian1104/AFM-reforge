@@ -94,7 +94,7 @@ async function api(url){const r=await fetch(url);if(!r.ok)throw new Error(await 
 function setPage(page){
   state.page=page; document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
   document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
-  $("page-"+page).classList.add("active"); $("title").textContent=page[0].toUpperCase()+page.slice(1);
+  $("page-"+page).classList.add("active"); $("title").textContent=({overview:"대시보드",observations:"수집 기록",groups:"시장 분류",analysis:"상세 분석",spreads:"가격 차이 후보",data:"원시 데이터",diagnostics:"진단 정보"})[page]||page;
   if(page==="overview")loadOverview(); if(page==="observations")loadObservations(); if(page==="groups")loadGroups(); if(page==="spreads")loadPriceSpreads(); if(page==="data")loadData(0); if(page==="diagnostics")loadDiagnostics();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
