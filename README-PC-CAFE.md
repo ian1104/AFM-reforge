@@ -2,7 +2,7 @@
 
 ## 1. 목적
 
-이 패키지는 개발환경이 없는 Windows PC방에서 AFM Reforge의 현재 구현을 실행하고, 이후 실제 AFM Runtime Integration Gate를 검증하기 위한 **Windows x64 self-contained 배포본**이다.
+이 패키지는 Windows x64 self-contained 배포본이다. AFM Core 런타임 호스트, typed market-response 구독, SharpPcap 캡처 시작, SQLite 저장 및 Runtime Gate UI를 포함한다. 실제 Albion 패킷과 마켓 응답 동작은 PC방에서 별도로 검증해야 한다.
 
 이 패키지는 설치 프로그램이 아니다. ZIP을 압축 해제한 뒤 실행 파일을 직접 실행하는 방식이다.
 
@@ -75,7 +75,7 @@ http://localhost:5180
 http://localhost:5180/runtime-gate.html
 ```
 
-초기 상태가 `UNKNOWN`인 것은 정상이다. 실제 runtime 이벤트가 발생하기 전에는 `CONNECTED`, `READY`, `CAPTURED` 등의 상태를 임의로 표시하지 않는다.
+초기 상태가 `UNKNOWN`인 것은 정상이다. G0/G1은 프로세스와 HTTP 호스트 시작 후 PASS가 된다. G2/G3은 AFM Core 초기화와 Receiver 구성 후 PASS가 된다. G4는 실제 패킷 도착 콜백이 발생해야 PASS가 된다. G5~G9는 실제 마켓 응답, Adapter, Observation, Persistence 및 UI 반영 이벤트가 각각 필요하다.
 
 확인할 항목:
 
@@ -138,7 +138,7 @@ G9 UI Reflection
 - Application 실행
 - Albion 프로세스 존재
 
-현재 Reforge에는 실제 capture subsystem의 성공 callback을 임의로 생성하지 않는다. 따라서 해당 runtime event가 확보되기 전에는 G4를 `UNKNOWN`으로 유지한다.
+Reforge는 SharpPcap 캡처 장치를 시작한다. G4는 실제 `OnPacketArrival` 콜백이 발생한 뒤에만 PASS가 된다. 장치 열기 성공만으로는 G4를 통과시키지 않는다. 어떤 장치도 열지 못하면 G4는 FAIL이 된다.
 
 ## 5. 정상 실행의 판단 기준
 
@@ -422,4 +422,4 @@ Fake/Demo 데이터를 이용해 Runtime Gate를 통과한 것으로 처리하�
 
 실제 packet capture → response → adapter → observation → persistence 흐름이 확인되지 않았다면 상태는 `UNVERIFIED` 또는 `NOT PASSED`로 유지한다.
 
-현재 상태는 **Runtime Integration Gate = NOT PASSED / READY FOR TEST**이다.
+현재 코드에는 AFM Core 초기화, Receiver 등록 및 패킷 캡처 호스트가 연결되어 있다. CI 빌드·테스트 성공은 실제 게임 캡처 성공을 뜻하지 않는다. 실제 패킷 콜백 전까지 G4는 UNKNOWN이며, 실제 마켓 응답과 저장 데이터의 UI 반영 전까지 G5~G9는 미검증이다.
