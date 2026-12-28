@@ -16,7 +16,7 @@ public sealed class MarketOrderMapper
             GetOptionalString(order, "LocationId"),
             ToByte(GetRequiredMember(order, "QualityLevel"), "QualityLevel"),
             ToByte(GetRequiredMember(order, "EnchantmentLevel"), "EnchantmentLevel"),
-            ToUInt64(GetRequiredMember(order, "UnitPriceSilver"), "UnitPriceSilver"),
+            ToUInt64(GetRequiredMember(order, "UnitPriceSilver"), "UnitPriceSilver") / 10_000UL,
             ToUInt32(GetRequiredMember(order, "Amount"), "Amount"),
             ToMarketOrderType(GetRequiredMember(order, "AuctionType")),
             GetRequiredString(order, "Expires"),
