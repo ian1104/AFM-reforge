@@ -68,6 +68,28 @@ public sealed class AfmMarketAdapterTests
     }
 
     [Fact]
+    public void PreservesOrdersWithUnknownLocationWithoutInferringCurrentCity()
+    {
+        var mapper = new MarketOrderMapper();
+        var record = mapper.Map(new
+        {
+            Id = 42UL,
+            ItemTypeId = "MOCK_ITEM",
+            ItemGroupTypeId = "MOCK_GROUP",
+            LocationId = (string?)null,
+            QualityLevel = (byte)1,
+            EnchantmentLevel = (byte)0,
+            UnitPriceSilver = 1234UL,
+            Amount = 2U,
+            AuctionType = "offer",
+            Expires = "2030-01-01T00:00:00Z",
+            DistanceFee = 0UL
+        });
+
+        Assert.Equal(string.Empty, record.LocationId);
+    }
+
+    [Fact]
     public void RequiredCanonicalFieldsRejectNullValues()
     {
         var mapper = new MarketOrderMapper();
