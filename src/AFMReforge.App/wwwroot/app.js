@@ -67,10 +67,18 @@ async function openObservation(id){
     '<div class="section panel"><div class="section-head" style="padding:16px 16px 0"><h2>Observed Records</h2></div>'+recordTable(x.records)+'</div>';
 }
 function closeObservation(){state.selectedObservation=null;$("observationDetail").classList.add("hide");$("observationList").classList.remove("hide");loadObservations()}
+
+const itemBaseNames={MAIN_SWORD:"한손 검",TWOHANDED_SWORD:"양손 검",CLAYMORE:"클레이모어",DUAL_SWORD:"쌍검",BOW:"활",LONGBOW:"장궁",WARBOW:"전쟁활",CROSSBOW:"석궁",MAIN_AXE:"한손 도끼",TWOHANDED_AXE:"양손 도끼",HALBERD:"미늘창",DAGGER:"단검",DAGGERPAIR:"쌍단검",MAIN_HAMMER:"한손 망치",TWOHANDED_HAMMER:"양손 망치",MAIN_MACE:"한손 철퇴",TWOHANDED_MACE:"양손 철퇴",FIRE:"화염 지팡이",FROST:"빙결 지팡이",ARCANE:"비전 지팡이",HOLY:"신성 지팡이",NATURE:"자연 지팡이",PLATE_ARMOR:"판금 갑옷",LEATHER_ARMOR:"가죽 갑옷",CLOTH_ARMOR:"천 갑옷",PLATE_HELMET:"판금 투구",PLATE_SHOES:"판금 신발",CAPE:"망토",BAG:"가방",POTION:"물약",MEAL:"음식"};
+const tierNames={2:"초심자",3:"견습자",4:"숙련자",5:"전문가",6:"장인",7:"대가",8:"현자"};
+const locationNames={Bridgewatch:"브릿지워치",Martlock:"마트록",Thetford:"더트포드","Fort Sterling":"포트 스털링",Lymhurst:"림허스트",Caerleon:"칼레온","Black Market":"암시장",BlackMarket:"암시장"};
+function itemInfo(id){const raw=String(id||"");const p=raw.split("_");const t=p[0]?.match(/^T([2-8])$/);const base=p.slice(1).join("_");const n=itemBaseNames[base];return{name:n?(t?tierNames[Number(t[1])]+"의 "+n:n):raw,icon:raw?"https://render.albiononline.com/v1/item/"+encodeURIComponent(raw)+".png?quality=1&size=64":""}}
+function locationLabel(id){return locationNames[id]||id||"—"}
+function itemCell(id){const x=itemInfo(id);return '<div class="item-cell">'+(x.icon?'<img class="item-icon" loading="lazy" src="'+esc(x.icon)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'')+'<div><span class="item-name">'+esc(x.name)+'</span><span class="item-code">'+esc(id||"")+'</span></div></div>'}
+
 function recordTable(rows){
   if(!rows?.length)return'<div class="empty">No records in this observation.</div>';
-  return'<div class="table-wrap"><table><thead><tr><th>StorageRecordId</th><th>OrderId</th><th>Item</th><th>Item Group</th><th>Location</th><th>Q</th><th>E</th><th>UnitPriceSilver</th><th>Amount</th><th>AuctionType</th><th>Expires</th><th>DistanceFee</th><th>CapturedAt</th></tr></thead><tbody>'+
-  rows.map(r=>'<tr><td>'+fmt(r.storageRecordId)+'</td><td class="mono">'+fmt(r.orderId)+'</td><td>'+fmt(r.itemTypeId)+'</td><td>'+fmt(r.itemGroupTypeId)+'</td><td>'+fmt(r.locationId)+'</td><td>'+fmt(r.qualityLevel)+'</td><td>'+fmt(r.enchantmentLevel)+'</td><td>'+fmt(r.unitPriceSilver)+'</td><td>'+fmt(r.amount)+'</td><td>'+fmt(r.auctionType)+'</td><td>'+fmt(r.expires)+'</td><td>'+fmt(r.distanceFee)+'</td><td>'+date(r.capturedAt)+'</td></tr>').join("")+
+  return'<div class="table-wrap"><table><thead><tr><th>저장 ID</th><th>주문 ID</th><th>아이템</th><th>아이템 그룹</th><th>도시</th><th>품질</th><th>인챈트</th><th>단가</th><th>수량</th><th>주문 유형</th><th>만료</th><th>거리 수수료</th><th>수집 시각</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td>'+fmt(r.storageRecordId)+'</td><td class="mono">'+fmt(r.orderId)+'</td><td>'+itemCell(r.itemTypeId)+'</td><td>'+fmt(r.itemGroupTypeId)+'</td><td>'+esc(locationLabel(r.locationId))+'</td><td>'+fmt(r.qualityLevel)+'</td><td>'+fmt(r.enchantmentLevel)+'</td><td>'+number(r.unitPriceSilver)+'</td><td>'+number(r.amount)+'</td><td>'+fmt(r.auctionType)+'</td><td>'+fmt(r.expires)+'</td><td>'+fmt(r.distanceFee)+'</td><td>'+date(r.capturedAt)+'</td></tr>').join("")+
   '</tbody></table></div>';
 }
 async function loadGroups(){
@@ -118,11 +126,15 @@ async function loadPriceSpreads(){
 }
 async function loadData(offset){
   const p=new URLSearchParams();
-  [["itemTypeId","fItem"],["locationId","fLocation"],["qualityLevel","fQuality"],["enchantmentLevel","fEnchant"],["responseKind","fResponse"],["observationId","fObservation"]].forEach(([q,id])=>{if($(id).value)p.set(q,$(id).value)});
+  [["itemTypeId","fItem"],["locationId","fLocation"],["qualityLevel","fQuality"],["enchantmentLevel","fEnchant"],["responseKind","fResponse"],["observationId","fObservation"]].forEach(([q,id])=>{if($(id).value.trim())p.set(q,$(id).value.trim())});
   if($("fFrom").value)p.set("from",new Date($("fFrom").value).toISOString());
   if($("fTo").value)p.set("to",new Date($("fTo").value).toISOString());
   p.set("limit","100");p.set("offset",offset);
-  try{const rows=await api("/api/records?"+p);$("dataList").innerHTML=rows.length?'<div class="panel">'+recordTable(rows)+'</div><div class="pagination"><button class="action" onclick="loadData('+(Math.max(0,offset-100))+')">Previous</button><button class="action" onclick="loadData('+(offset+100)+')">Next</button></div>':'<div class="panel empty">No records match the current filters.</div>'}catch(e){$("dataList").innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>'}
+  try{
+    const rows=await api("/api/records?"+p);
+    $("dataSummary").innerHTML='<span>현재 페이지 <b>'+number(rows.length)+'</b>건</span><span>표시 범위 <b>'+number(rows.length?offset+1:0)+'–'+number(offset+rows.length)+'</b></span><span>페이지당 <b>100</b>건</span>';
+    $("dataList").innerHTML=rows.length?'<div class="panel">'+recordTable(rows)+'</div><div class="pagination"><button class="action" '+(offset===0?'disabled':'')+' onclick="loadData('+Math.max(0,offset-100)+')">이전</button><button class="action" '+(rows.length<100?'disabled':'')+' onclick="loadData('+(offset+100)+')">다음</button></div>':'<div class="panel empty">조건에 맞는 데이터가 없습니다. 필터를 확인하거나 초기화하세요.</div>';
+  }catch(e){$("dataSummary").innerHTML='';$("dataList").innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>'}
 }
 function clearFilters(){["fItem","fLocation","fQuality","fEnchant","fResponse","fObservation","fFrom","fTo"].forEach(id=>$(id).value="");loadData(0)}
 loadOverview();
