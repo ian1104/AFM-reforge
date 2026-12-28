@@ -19,6 +19,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
     <button data-page="observations">수집 기록</button>
     <button data-page="groups">시장 분류</button>
     <button data-page="spreads">가격 차이 후보</button>
+    <button data-page="arbitrage">암시장 차익 탐색</button>
     <button data-page="analysis">상세 분석</button>
     <button data-page="data">원시 데이터</button>
     <button data-page="diagnostics">진단 정보</button>
@@ -55,6 +56,18 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
       <div class="notice">같은 아이템·품질·인챈트·응답 종류·주문 유형의 도시 간 관측 가격 차이입니다. 순이익이나 거래 추천으로 확정된 값은 아닙니다.</div>
       <div class="section-head"><h2>도시 간 가격 차이 탐색 후보</h2><button class="action" onclick="loadPriceSpreads()">새로고침</button></div>
       <div id="spreadList"></div>
+    </section>
+
+    <section id="page-arbitrage" class="page">
+      <div class="notice">로얄 도시의 최저 관측 가격보다 암시장의 최고 관측 가격이 높은 항목만 표시합니다. 이는 관측 가격 차이이며, 주문 체결 가능성·매매 방향·수수료를 반영한 순이익은 아닙니다.</div>
+      <div class="toolbar">
+        <input id="arbItem" placeholder="아이템 코드 검색">
+        <input id="arbMinPercent" type="number" min="0" step="1" value="0" placeholder="최소 차이율 (%)">
+        <button onclick="loadArbitrage()">분석하기</button>
+        <button onclick="clearArbitrage()">초기화</button>
+      </div>
+      <div id="arbitrageSummary" class="data-summary"></div>
+      <div id="arbitrageList"></div>
     </section>
 
     <section id="page-data" class="page">

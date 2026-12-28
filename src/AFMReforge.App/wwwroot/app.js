@@ -10,7 +10,7 @@ function setPage(page){
   state.page=page; document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
   document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
   $("page-"+page).classList.add("active"); $("title").textContent=({overview:"대시보드",observations:"수집 기록",groups:"시장 분류",analysis:"상세 분석",spreads:"가격 차이 후보",data:"원시 데이터",diagnostics:"진단 정보"})[page]||page;
-  if(page==="overview")loadOverview(); if(page==="observations")loadObservations(); if(page==="groups")loadGroups(); if(page==="spreads")loadPriceSpreads(); if(page==="data")loadData(0); if(page==="diagnostics")loadDiagnostics();
+  if(page==="overview")loadOverview(); if(page==="observations")loadObservations(); if(page==="groups")loadGroups(); if(page==="spreads")loadPriceSpreads(); if(page==="arbitrage")loadArbitrage(); if(page==="data")loadData(0); if(page==="diagnostics")loadDiagnostics();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 async function loadDiagnostics(){
@@ -123,6 +123,37 @@ async function loadPriceSpreads(){
       rows.map(x=>'<tr><td class="mono">'+esc(x.itemTypeId)+'</td><td>Q'+esc(x.qualityLevel)+' / E'+esc(x.enchantmentLevel)+'</td><td>'+esc(responseLabel(x.responseKind))+' · '+esc(x.auctionType)+'</td><td class="mono">'+esc(x.lowestPriceLocationId)+'</td><td>'+number(x.lowestObservedUnitPriceSilver)+' 실버</td><td class="mono">'+esc(x.highestPriceLocationId)+'</td><td>'+number(x.highestObservedUnitPriceSilver)+' 실버</td><td>'+number(x.observedSpreadSilver)+' 실버</td><td>'+(x.observedSpreadPercent==null?'—':Number(x.observedSpreadPercent).toFixed(1)+'%')+'</td><td>'+number(x.locationCount)+'</td><td>'+date(x.latestCapturedAt)+'</td></tr>').join('')+
       '</tbody></table></div><p class="muted" style="font-size:12px;margin-top:10px">최근 관측 응답의 가격 차이입니다. 실제 체결가나 순이익을 의미하지 않습니다.</p>':'<div class="panel empty">같은 아이템 조건의 데이터가 두 도시 이상에서 수집되어야 후보가 표시됩니다.</div>';
   }catch(e){$("spreadList").innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>'}
+}
+async function loadArbitrage(){
+  const host=$("arbitrageList");
+  try{
+    const rows=await api("/api/price-spreads?limit=500");
+    const royalCities=new Set(["Bridgewatch","Martlock","Thetford","Fort Sterling","Lymhurst"]);
+    const blackMarketIds=new Set(["Black Market","BlackMarket"]);
+    const query=$("arbItem").value.trim().toLowerCase();
+    const minPercent=Math.max(0,Number($("arbMinPercent").value)||0);
+    const candidates=rows.filter(x=>
+      royalCities.has(x.lowestPriceLocationId) &&
+      blackMarketIds.has(x.highestPriceLocationId) &&
+      (!query || String(x.itemTypeId||"").toLowerCase().includes(query)) &&
+      x.observedSpreadPercent!=null &&
+      Number(x.observedSpreadPercent)>=minPercent
+    );
+    $("arbitrageSummary").innerHTML=
+      '<span>분석 후보 <b>'+number(candidates.length)+'</b>개</span>'+
+      '<span>최소 차이율 <b>'+minPercent.toFixed(1)+'%</b></span>'+
+      '<span>비교 대상 <b>로얄 도시 → 암시장</b></span>';
+    host.innerHTML=candidates.length?
+      '<div class="panel table-wrap"><table><thead><tr><th>아이템</th><th>품질 / 인챈트</th><th>로얄 도시</th><th>로얄 최저가</th><th>암시장 최고가</th><th>관측 가격 차이</th><th>차이율</th><th>응답 / 주문 유형</th><th>최근 수집</th></tr></thead><tbody>'+
+      candidates.map(x=>'<tr><td>'+itemCell(x.itemTypeId)+'</td><td>Q'+esc(x.qualityLevel)+' / E'+esc(x.enchantmentLevel)+'</td><td>'+esc(locationLabel(x.lowestPriceLocationId))+'</td><td>'+number(x.lowestObservedUnitPriceSilver)+' 실버</td><td>'+number(x.highestObservedUnitPriceSilver)+' 실버</td><td><strong>'+number(x.observedSpreadSilver)+' 실버</strong></td><td><strong>'+Number(x.observedSpreadPercent).toFixed(1)+'%</strong></td><td>'+esc(responseLabel(x.responseKind))+' · '+esc(x.auctionType)+'</td><td>'+date(x.latestCapturedAt)+'</td></tr>').join("")+
+      '</tbody></table></div><p class="muted" style="font-size:12px;margin-top:10px">현재는 가격 차이 탐색 단계입니다. 실제 매입가·판매가 및 세금·수수료를 검증하기 전까지 수익 추천으로 사용하지 마세요.</p>':
+      '<div class="panel empty">조건에 맞는 후보가 없습니다. 암시장과 로얄 도시에서 동일 아이템의 관측 데이터가 수집됐는지 확인하세요.</div>';
+  }catch(e){host.innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>'}
+}
+function clearArbitrage(){
+  $("arbItem").value="";
+  $("arbMinPercent").value="0";
+  loadArbitrage();
 }
 async function loadData(offset){
   const p=new URLSearchParams();
