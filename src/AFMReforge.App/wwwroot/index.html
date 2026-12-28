@@ -193,8 +193,8 @@ function chartHtml(points){
   return'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="관측 단가 Over Captured 데이터 수"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="#28303d"/><polyline fill="none" stroke="#8aa7ff" stroke-width="2" points="'+pts.map(p=>p[0]+','+p[1]).join(" ")+'"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#8aa7ff"><title>'+number(p[2])+'</title></circle>').join("")+'</svg>';
 }
 
-function responseLabel(v){return ({Offers:"매도 응답",Requests:"매수 응답",LoadoutOffers:"장비 세트 매도 응답"})[v]||v}
-function auctionLabel(v){return ({Offer:"Offer",Request:"Request",Unknown:"미확인"})[v]||v}
+function responseLabel(v){return ({Offers:"Offers 응답",Requests:"Requests 응답",LoadoutOffers:"LoadoutOffers 응답"})[v]||v}
+function auctionLabel(v){return ({Offer:"Offer 유형",Request:"Request 유형",Unknown:"미확인"})[v]||v}
 async function loadPriceSpreads(){
   try{
     const rows=await api("/api/price-spreads?limit=200");
