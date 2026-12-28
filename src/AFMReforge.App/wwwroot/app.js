@@ -92,7 +92,12 @@ const locationCanonical={
   "3005":"Caerleon",Caerleon:"Caerleon",
   "5003":"Brecilien",Brecilien:"Brecilien"
 };
-function itemInfo(id){const raw=String(id||"");const p=raw.split("_");const t=p[0]?.match(/^T([2-8])$/);const base=p.slice(1).join("_");const n=itemBaseNames[base];return{name:n?(t?tierNames[Number(t[1])]+"의 "+n:n):raw,icon:raw?"https://render.albiononline.com/v1/item/"+encodeURIComponent(raw)+".png?quality=1&size=64":""}}
+function itemInfo(id){const raw=String(id||"");const p=raw.split("_");const t=p[0]?.match(/^T([2-8])$/);const base=p.slice(1).join("_");const n=itemBaseNames[base];const aliases=base==="MAIN_AXE"?["battleaxe","battle axe","axe"]:base==="TWOHANDED_AXE"?["greataxe","great axe","axe"]:base.includes("AXE")?["axe"]:[];return{name:n?(t?tierNames[Number(t[1])]+"의 "+n:n):raw,aliases,icon:raw?"https://render.albiononline.com/v1/item/"+encodeURIComponent(raw)+".png?quality=1&size=64":""}}
+function normalizeSearch(value){return String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/[\\s_-]+/g,"").trim()}
+function itemMatches(id,query){if(!query)return true;const info=itemInfo(id);const haystack=[id,info.name,...(info.aliases||[])].map(normalizeSearch);const q=normalizeSearch(query);return haystack.some(value=>value.includes(q))}
+const locationAliases={"브릿지워치":"Bridgewatch","브리지워치":"Bridgewatch","bridgewatch":"Bridgewatch","마트록":"Martlock","martlock":"Martlock","더트포드":"Thetford","thetford":"Thetford","포트스털링":"Fort Sterling","fortsterling":"Fort Sterling","림허스트":"Lymhurst","lymhurst":"Lymhurst","암시장":"Black Market","blackmarket":"Black Market","칼레온":"Caerleon","caerleon":"Caerleon","브레실리엔":"Brecilien","brecilien":"Brecilien"};
+function cityMatches(locationId,query){if(!query)return true;const key=locationKey(locationId);const label=locationLabel(locationId);const normalized=normalizeSearch(query);const canonical=normalizeSearch(key);const alias=locationAliases[normalized]||"";return normalizeSearch(label).includes(normalized)||canonical.includes(normalized)||(alias&&canonical===normalizeSearch(alias))||String(locationId??"").includes(query.trim())}
+function populateItemSuggestions(rows){const ids=[...new Set(rows.map(x=>x.itemTypeId).filter(Boolean))].sort();$("arbItemSuggestions").innerHTML=ids.map(id=>'<option value="'+esc(id)+'" label="'+esc(itemInfo(id).name)+'"></option>').join("")}
 function locationKey(id){const raw=String(id??"").trim();return locationCanonical[raw]||locationCanonical[raw.replace(/^0+(?=\d)/,"")]||raw}
 function locationLabel(id){const raw=String(id??"").trim();return locationNames[raw]||locationNames[raw.replace(/^0+(?=\\d)/,"")]||(raw?("미확인 지역 ("+raw+")"):"위치 정보 없음")}
 function itemCell(id){const x=itemInfo(id);return '<div class="item-cell">'+(x.icon?'<img class="item-icon" loading="lazy" src="'+esc(x.icon)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'')+'<div><span class="item-name">'+esc(x.name)+'</span><span class="item-code">'+esc(id||"")+'</span></div></div>'}
@@ -167,9 +172,11 @@ function locationCaptureGuide(locationRows){
 async function loadArbitrage(){
   const host=$("arbitrageList");
   try{
-    const rows=await api("/api/price-spreads?limit=500");
+    const [rows,locationRows]=await Promise.all([api("/api/price-spreads?limit=500"),api("/api/location-summary")]);
+    populateItemSuggestions(rows);
     const royalCities=new Set(["Bridgewatch","Martlock","Thetford","Fort Sterling","Lymhurst"]);
-    const query=$("arbItem").value.trim().toLowerCase();
+    const query=$("arbItem").value.trim();
+    const cityQuery=$("arbCity").value.trim();
     const minPercent=Math.max(0,Number($("arbMinPercent").value)||0);
     const recognized=rows.filter(x=>locationCanonical[String(x.lowestPriceLocationId)]&&locationCanonical[String(x.highestPriceLocationId)]);
     const pairCandidates=rows.filter(x=>
@@ -177,9 +184,9 @@ async function loadArbitrage(){
       locationKey(x.highestPriceLocationId)==="Black Market"
     );
     const candidates=pairCandidates.filter(x=>{
-      const info=itemInfo(x.itemTypeId);
-      const matches=!query || String(x.itemTypeId||"").toLowerCase().includes(query) || info.name.toLowerCase().includes(query);
-      return matches && x.observedSpreadPercent!=null && Number(x.observedSpreadPercent)>=minPercent;
+      const matchesItem=itemMatches(x.itemTypeId,query);
+      const matchesCity=cityMatches(x.lowestPriceLocationId,cityQuery);
+      return matchesItem && matchesCity && x.observedSpreadPercent!=null && Number(x.observedSpreadPercent)>=minPercent;
     });
     $("arbitrageSummary").innerHTML=
       '<span>검색 후보 <b>'+number(candidates.length)+'</b>개</span>'+
@@ -195,6 +202,7 @@ async function loadArbitrage(){
 }
 function clearArbitrage(){
   $("arbItem").value="";
+  $("arbCity").value="";
   $("arbMinPercent").value="0";
   loadArbitrage();
 }

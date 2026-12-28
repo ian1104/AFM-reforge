@@ -69,7 +69,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
         <ol style="margin:9px 0 0;padding-left:20px;color:var(--muted);line-height:1.8">
           <li>게임에서 각 로얄 도시의 시장을 열어 아이템 목록을 충분히 불러옵니다.</li>
           <li>칼레온의 <b style="color:var(--text)">암시장</b>도 열어 데이터를 수집합니다. 칼레온 일반 시장과 암시장은 서로 다른 장소입니다.</li>
-          <li>아래에서 아이템 이름 또는 코드를 검색하고 최소 가격 차이율을 설정합니다.</li>
+          <li>아이템은 이름 일부나 코드로, 도시는 한글·영문 이름 또는 Location ID로 검색합니다. 예: axe, battleaxe, 칼레온, 3005.</li>
           <li>결과가 없다면 아래 도시별 수집 현황과 Location ID를 먼저 확인합니다.</li>
         </ol>
       </div>
@@ -83,7 +83,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
         <div class="muted" style="font-size:12px">예: 3005는 암시장이 아니라 칼레온 일반 시장입니다. 알 수 없는 ID는 임의로 도시를 추측하지 않고 원본 ID와 함께 표시합니다.</div>
       </div>
       <div class="toolbar">
-        <input id="arbItem" placeholder="아이템 이름 또는 코드 (예: 가방, T6_BAG)" style="min-width:240px">
+        <input id="arbItem" list="arbItemSuggestions" placeholder="아이템 검색 (예: axe, battleaxe, T6_MAIN_AXE)" style="min-width:260px" autocomplete="off">
+        <datalist id="arbItemSuggestions"></datalist>
+        <input id="arbCity" list="arbCitySuggestions" placeholder="도시 검색 (예: 칼레온, Bridgewatch)" style="min-width:210px" autocomplete="off">
+        <datalist id="arbCitySuggestions">
+          <option value="브릿지워치" label="Bridgewatch · 2004"></option><option value="마트록" label="Martlock · 3008"></option><option value="더트포드" label="Thetford · 7"></option><option value="포트 스털링" label="Fort Sterling · 4002"></option><option value="림허스트" label="Lymhurst · 1002"></option><option value="암시장" label="Black Market · 3003"></option><option value="칼레온" label="Caerleon · 3005"></option><option value="브레실리엔" label="Brecilien · 5003"></option>
+        </datalist>
         <input id="arbMinPercent" type="number" min="0" step="0.5" value="0" placeholder="최소 차이율 (%)" style="max-width:170px">
         <button onclick="loadArbitrage()">검색</button>
         <button onclick="clearArbitrage()">조건 초기화</button>
