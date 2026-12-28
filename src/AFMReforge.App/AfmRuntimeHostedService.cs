@@ -32,6 +32,7 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
     private ClientCore? _core;
     private IPhotonReceiver? _receiver;
     private ILiveDevice? _selectedDevice;
+    private int _captureEventObserved;
     private bool _disposed;
 
     public AfmRuntimeHostedService(
@@ -144,7 +145,6 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
         if (opened == 0)
             throw new InvalidOperationException("No packet-capture device could be opened. Check Npcap and capture permissions.");
 
-        _diagnostics.MarkGateSuccess(RuntimeGate.PacketCapture);
         return Task.CompletedTask;
     }
 
@@ -152,6 +152,9 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
     {
         if (sender is not ILiveDevice device || _receiver is null || _core is null)
             return;
+
+        if (Interlocked.Exchange(ref _captureEventObserved, 1) == 0)
+            _diagnostics.MarkGateSuccess(RuntimeGate.PacketCapture);
 
         try
         {
