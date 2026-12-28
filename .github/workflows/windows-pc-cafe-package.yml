@@ -62,7 +62,7 @@ jobs:
           name: AFM-Reforge-PC-Cafe-win-x64
           path: artifacts/AFM-Reforge-PC-Cafe-win-x64.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
       - name: Upload unpacked publish directory
         uses: actions/upload-artifact@v4
@@ -70,4 +70,4 @@ jobs:
           name: AFM-Reforge-PC-Cafe-publish-win-x64
           path: artifacts/publish/AFM-Reforge-PC-Cafe
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
