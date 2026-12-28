@@ -78,7 +78,7 @@ public sealed class ObservedPriceSpreadAnalyzer
             var lowest = latestByLocation.OrderBy(x => x.MinPrice).First();
             var highest = latestByLocation.OrderByDescending(x => x.MaxPrice).First();
             var spread = highest.MaxPrice - lowest.MinPrice;
-            var percent = lowest.MinPrice == 0m ? null : spread / lowest.MinPrice * 100m;
+            decimal? percent = lowest.MinPrice == 0m ? null : spread / lowest.MinPrice * 100m;
 
             results.Add(new ObservedPriceSpreadCandidate(
                 itemGroup.Key.ItemTypeId!,
