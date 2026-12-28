@@ -72,9 +72,29 @@ function closeObservation(){state.selectedObservation=null;$("observationDetail"
 
 const itemBaseNames={MAIN_SWORD:"한손 검",TWOHANDED_SWORD:"양손 검",CLAYMORE:"클레이모어",DUAL_SWORD:"쌍검",BOW:"활",LONGBOW:"장궁",WARBOW:"전쟁활",CROSSBOW:"석궁",MAIN_AXE:"한손 도끼",TWOHANDED_AXE:"양손 도끼",HALBERD:"미늘창",DAGGER:"단검",DAGGERPAIR:"쌍단검",MAIN_HAMMER:"한손 망치",TWOHANDED_HAMMER:"양손 망치",MAIN_MACE:"한손 철퇴",TWOHANDED_MACE:"양손 철퇴",FIRE:"화염 지팡이",FROST:"빙결 지팡이",ARCANE:"비전 지팡이",HOLY:"신성 지팡이",NATURE:"자연 지팡이",PLATE_ARMOR:"판금 갑옷",LEATHER_ARMOR:"가죽 갑옷",CLOTH_ARMOR:"천 갑옷",PLATE_HELMET:"판금 투구",PLATE_SHOES:"판금 신발",CAPE:"망토",BAG:"가방",POTION:"물약",MEAL:"음식"};
 const tierNames={2:"초심자",3:"견습자",4:"숙련자",5:"전문가",6:"장인",7:"대가",8:"현자"};
-const locationNames={Bridgewatch:"브릿지워치",Martlock:"마트록",Thetford:"더트포드","Fort Sterling":"포트 스털링",Lymhurst:"림허스트",Caerleon:"칼레온","Black Market":"암시장",BlackMarket:"암시장"};
+const locationNames={
+  "3003":"암시장","Black Market":"암시장","BlackMarket":"암시장",
+  "2004":"브릿지워치",Bridgewatch:"브릿지워치",
+  "3008":"마트록",Martlock:"마트록",
+  "7":"더트포드",Thetford:"더트포드",
+  "4002":"포트 스털링","Fort Sterling":"포트 스털링",
+  "1002":"림허스트",Lymhurst:"림허스트",
+  "3005":"칼레온 일반 시장",Caerleon:"칼레온 일반 시장",
+  "5003":"브레실리엔",Brecilien:"브레실리엔"
+};
+const locationCanonical={
+  "3003":"Black Market","Black Market":"Black Market","BlackMarket":"Black Market",
+  "2004":"Bridgewatch",Bridgewatch:"Bridgewatch",
+  "3008":"Martlock",Martlock:"Martlock",
+  "7":"Thetford",Thetford:"Thetford",
+  "4002":"Fort Sterling","Fort Sterling":"Fort Sterling",
+  "1002":"Lymhurst",Lymhurst:"Lymhurst",
+  "3005":"Caerleon",Caerleon:"Caerleon",
+  "5003":"Brecilien",Brecilien:"Brecilien"
+};
 function itemInfo(id){const raw=String(id||"");const p=raw.split("_");const t=p[0]?.match(/^T([2-8])$/);const base=p.slice(1).join("_");const n=itemBaseNames[base];return{name:n?(t?tierNames[Number(t[1])]+"의 "+n:n):raw,icon:raw?"https://render.albiononline.com/v1/item/"+encodeURIComponent(raw)+".png?quality=1&size=64":""}}
-function locationLabel(id){return locationNames[id]||id||"—"}
+function locationKey(id){const raw=String(id??"").trim();return locationCanonical[raw]||locationCanonical[raw.replace(/^0+(?=\\d)/,"")]||raw}
+function locationLabel(id){const raw=String(id??"").trim();return locationNames[raw]||locationNames[raw.replace(/^0+(?=\\d)/,"")]||(raw?("미확인 지역 ("+raw+")"):"위치 정보 없음")}
 function itemCell(id){const x=itemInfo(id);return '<div class="item-cell">'+(x.icon?'<img class="item-icon" loading="lazy" src="'+esc(x.icon)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'')+'<div><span class="item-name">'+esc(x.name)+'</span><span class="item-code">'+esc(id||"")+'</span></div></div>'}
 
 function recordTable(rows){
@@ -126,31 +146,45 @@ async function loadPriceSpreads(){
       '</tbody></table></div><p class="muted" style="font-size:12px;margin-top:10px">최근 관측 응답의 가격 차이입니다. 실제 체결가나 순이익을 의미하지 않습니다.</p>':'<div class="panel empty">같은 아이템 조건의 데이터가 두 도시 이상에서 수집되어야 후보가 표시됩니다.</div>';
   }catch(e){$("spreadList").innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>'}
 }
+function locationCaptureGuide(rows){
+  const required=[
+    ["Bridgewatch","브릿지워치"],["Martlock","마트록"],["Thetford","더트포드"],
+    ["Fort Sterling","포트 스털링"],["Lymhurst","림허스트"],["Black Market","암시장"]
+  ];
+  const seen=new Set(rows.flatMap(x=>[locationKey(x.lowestPriceLocationId),locationKey(x.highestPriceLocationId)]));
+  return required.map(([key,label])=>{
+    const found=seen.has(key);
+    return '<span class="'+(found?'status-good':'status-warn')+'">'+(found?'● ':'○ ')+label+'</span>';
+  }).join("");
+}
 async function loadArbitrage(){
   const host=$("arbitrageList");
   try{
     const rows=await api("/api/price-spreads?limit=500");
     const royalCities=new Set(["Bridgewatch","Martlock","Thetford","Fort Sterling","Lymhurst"]);
-    const blackMarketIds=new Set(["Black Market","BlackMarket"]);
     const query=$("arbItem").value.trim().toLowerCase();
     const minPercent=Math.max(0,Number($("arbMinPercent").value)||0);
-    const candidates=rows.filter(x=>
-      royalCities.has(x.lowestPriceLocationId) &&
-      blackMarketIds.has(x.highestPriceLocationId) &&
-      (!query || String(x.itemTypeId||"").toLowerCase().includes(query)) &&
-      x.observedSpreadPercent!=null &&
-      Number(x.observedSpreadPercent)>=minPercent
+    const recognized=rows.filter(x=>locationCanonical[String(x.lowestPriceLocationId)]&&locationCanonical[String(x.highestPriceLocationId)]);
+    const pairCandidates=rows.filter(x=>
+      royalCities.has(locationKey(x.lowestPriceLocationId)) &&
+      locationKey(x.highestPriceLocationId)==="Black Market"
     );
+    const candidates=pairCandidates.filter(x=>{
+      const info=itemInfo(x.itemTypeId);
+      const matches=!query || String(x.itemTypeId||"").toLowerCase().includes(query) || info.name.toLowerCase().includes(query);
+      return matches && x.observedSpreadPercent!=null && Number(x.observedSpreadPercent)>=minPercent;
+    });
     $("arbitrageSummary").innerHTML=
-      '<span>분석 후보 <b>'+number(candidates.length)+'</b>개</span>'+
-      '<span>최소 차이율 <b>'+minPercent.toFixed(1)+'%</b></span>'+
-      '<span>비교 대상 <b>로얄 도시 → 암시장</b></span>';
+      '<span>검색 후보 <b>'+number(candidates.length)+'</b>개</span>'+
+      '<span>필터 적용 전 로얄→암시장 비교 <b>'+number(pairCandidates.length)+'</b>개</span>'+
+      '<span>전체 가격 차이 데이터 <b>'+number(rows.length)+'</b>개</span>';
+    $("arbitrageCoverage").innerHTML='<span>수집된 도시 범위</span>'+locationCaptureGuide(rows);
     host.innerHTML=candidates.length?
-      '<div class="panel table-wrap"><table><thead><tr><th>아이템</th><th>품질 / 인챈트</th><th>로얄 도시</th><th>로얄 최저가</th><th>암시장 최고가</th><th>관측 가격 차이</th><th>차이율</th><th>응답 / 주문 유형</th><th>최근 수집</th></tr></thead><tbody>'+
+      '<div class="panel table-wrap"><table><thead><tr><th>아이템</th><th>품질 / 인챈트</th><th>매수 후보 도시</th><th>로얄 관측 최저가</th><th>암시장 관측 최고가</th><th>관측 가격 차이</th><th>차이율</th><th>응답 / 주문 유형</th><th>최근 수집</th></tr></thead><tbody>'+
       candidates.map(x=>'<tr><td>'+itemCell(x.itemTypeId)+'</td><td>Q'+esc(x.qualityLevel)+' / E'+esc(x.enchantmentLevel)+'</td><td>'+esc(locationLabel(x.lowestPriceLocationId))+'</td><td>'+number(x.lowestObservedUnitPriceSilver)+' 실버</td><td>'+number(x.highestObservedUnitPriceSilver)+' 실버</td><td><strong>'+number(x.observedSpreadSilver)+' 실버</strong></td><td><strong>'+Number(x.observedSpreadPercent).toFixed(1)+'%</strong></td><td>'+esc(responseLabel(x.responseKind))+' · '+esc(x.auctionType)+'</td><td>'+date(x.latestCapturedAt)+'</td></tr>').join("")+
-      '</tbody></table></div><p class="muted" style="font-size:12px;margin-top:10px">현재는 가격 차이 탐색 단계입니다. 실제 매입가·판매가 및 세금·수수료를 검증하기 전까지 수익 추천으로 사용하지 마세요.</p>':
-      '<div class="panel empty">조건에 맞는 후보가 없습니다. 암시장과 로얄 도시에서 동일 아이템의 관측 데이터가 수집됐는지 확인하세요.</div>';
-  }catch(e){host.innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>'}
+      '</tbody></table></div><p class="help-note">표의 도시명은 수집된 Location ID를 기준으로 변환했습니다. 알 수 없는 ID는 분석 대상에서 제외하지 않고 원시 데이터에서 확인할 수 있도록 보존합니다. 가격 차이는 체결 가능한 순이익을 뜻하지 않습니다.</p>':
+      '<div class="panel empty"><strong style="color:var(--text)">조건에 맞는 차익 후보가 없습니다.</strong><div class="help-note">다음 순서로 확인하세요.<br>1. 로얄 도시 시장과 칼레온 암시장을 각각 열어 데이터를 수집했는지 확인합니다.<br>2. 위 수집 도시 범위에서 암시장과 최소 한 곳 이상의 로얄 도시가 표시되는지 확인합니다.<br>3. 아이템 검색어를 지우고 최소 차이율을 0%로 낮춰 다시 검색합니다.<br>4. 도시가 표시되는데도 후보가 없다면 같은 아이템·품질·인챈트·응답 종류·주문 유형 데이터가 양쪽에 있는지 확인합니다.<br><br>현재 데이터 중 Location ID를 인식하지 못한 경우 원시 데이터에서 해당 ID를 확인해야 합니다.</div></div>';
+  }catch(e){host.innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>';$("arbitrageCoverage").innerHTML=""}
 }
 function clearArbitrage(){
   $("arbItem").value="";

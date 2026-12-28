@@ -37,7 +37,7 @@ UI
 
 The runtime host initializes AFM Core, registers the AFM handlers and Reforge's typed market-response subscriptions, and starts packet capture through SharpPcap. G4 is marked PASS only after a real packet-capture callback. G5 and later gates require real market-response and persistence events.
 
-The UI now includes a Korean dashboard, collection history, grouping and detail views, raw-record filters, and a cross-location observed-price-difference research list. The price-difference list compares the latest captured response per location for matching item, quality, enchantment, response kind, and auction type. It is a research queue only: it does not infer buy/sell direction, executable price, profit, or arbitrage.
+The UI now includes a Korean dashboard, collection history, grouping and detail views, raw-record filters, and a cross-location observed-price-difference research list. The location display resolves the common numeric Albion Data Project IDs above to Korean city names; unknown IDs remain visible as raw IDs and are not guessed. The price-difference list compares the latest captured response per location for matching item, quality, enchantment, response kind, and auction type. It is a research queue only: it does not infer buy/sell direction, executable price, profit, or arbitrage.
 
 ## Run
 
