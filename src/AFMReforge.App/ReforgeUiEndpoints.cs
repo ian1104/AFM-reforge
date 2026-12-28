@@ -55,6 +55,16 @@ public static class ReforgeUiEndpoints
             });
         });
 
+        app.MapGet("/api/data-quality", () =>
+        {
+            var records = store.Query(new MarketRecordQuery(Limit: 100000));
+            var observations = store.ReadObservations();
+            return Results.Ok(new MarketDataQualityAnalyzer().Analyze(
+                records,
+                observations.Count,
+                DateTimeOffset.UtcNow));
+        });
+
         app.MapGet("/api/observations", (int? limit, int? offset) =>
         {
             var take = Math.Clamp(limit ?? 100, 1, 500);
