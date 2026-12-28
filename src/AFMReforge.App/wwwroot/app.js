@@ -146,16 +146,23 @@ async function loadPriceSpreads(){
       '</tbody></table></div><p class="muted" style="font-size:12px;margin-top:10px">최근 관측 응답의 가격 차이입니다. 실제 체결가나 순이익을 의미하지 않습니다.</p>':'<div class="panel empty">같은 아이템 조건의 데이터가 두 도시 이상에서 수집되어야 후보가 표시됩니다.</div>';
   }catch(e){$("spreadList").innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>'}
 }
-function locationCaptureGuide(rows){
+function locationCaptureGuide(locationRows){
   const required=[
     ["Bridgewatch","브릿지워치"],["Martlock","마트록"],["Thetford","더트포드"],
     ["Fort Sterling","포트 스털링"],["Lymhurst","림허스트"],["Black Market","암시장"]
   ];
-  const seen=new Set(rows.flatMap(x=>[locationKey(x.lowestPriceLocationId),locationKey(x.highestPriceLocationId)]));
-  return required.map(([key,label])=>{
-    const found=seen.has(key);
-    return '<span class="'+(found?'status-good':'status-warn')+'">'+(found?'● ':'○ ')+label+'</span>';
+  const counts=new Map(locationRows.map(x=>[locationKey(x.locationId),x.recordCount]));
+  const known=required.map(([key,label])=>{
+    const count=counts.get(key)||0;
+    return '<span class="'+(count?'status-good':'status-warn')+'">'+(count?'● ':'○ ')+label+' <b>'+number(count)+'</b></span>';
   }).join("");
+  const caeleonCount=counts.get("Caerleon")||0;
+  const extras=caeleonCount?'<span>칼레온 일반 시장 <b>'+number(caeleonCount)+'</b></span>':"";
+  const unknown=locationRows.filter(x=>x.locationId && !locationCanonical[String(x.locationId)]);
+  const unknownHtml=unknown.length?'<span class="status-warn">미확인 ID '+unknown.map(x=>esc(x.locationId)+' ('+number(x.recordCount)+'건)').join(', ')+'</span>':"";
+  const missing=locationRows.find(x=>!x.locationId);
+  const missingHtml=missing?'<span class="status-warn">위치 정보 없음 <b>'+number(missing.recordCount)+'</b></span>':"";
+  return known+extras+unknownHtml+missingHtml;
 }
 async function loadArbitrage(){
   const host=$("arbitrageList");
@@ -178,7 +185,7 @@ async function loadArbitrage(){
       '<span>검색 후보 <b>'+number(candidates.length)+'</b>개</span>'+
       '<span>필터 적용 전 로얄→암시장 비교 <b>'+number(pairCandidates.length)+'</b>개</span>'+
       '<span>전체 가격 차이 데이터 <b>'+number(rows.length)+'</b>개</span>';
-    $("arbitrageCoverage").innerHTML='<span>수집된 도시 범위</span>'+locationCaptureGuide(rows);
+    $("arbitrageCoverage").innerHTML='<span>전체 DB 수집 현황 (관측 레코드 수)</span>'+locationCaptureGuide(locationRows);
     host.innerHTML=candidates.length?
       '<div class="panel table-wrap"><table><thead><tr><th>아이템</th><th>품질 / 인챈트</th><th>매수 후보 도시</th><th>로얄 관측 최저가</th><th>암시장 관측 최고가</th><th>관측 가격 차이</th><th>차이율</th><th>응답 / 주문 유형</th><th>최근 수집</th></tr></thead><tbody>'+
       candidates.map(x=>'<tr><td>'+itemCell(x.itemTypeId)+'</td><td>Q'+esc(x.qualityLevel)+' / E'+esc(x.enchantmentLevel)+'</td><td>'+esc(locationLabel(x.lowestPriceLocationId))+'</td><td>'+number(x.lowestObservedUnitPriceSilver)+' 실버</td><td>'+number(x.highestObservedUnitPriceSilver)+' 실버</td><td><strong>'+number(x.observedSpreadSilver)+' 실버</strong></td><td><strong>'+Number(x.observedSpreadPercent).toFixed(1)+'%</strong></td><td>'+esc(responseLabel(x.responseKind))+' · '+esc(x.auctionType)+'</td><td>'+date(x.latestCapturedAt)+'</td></tr>').join("")+

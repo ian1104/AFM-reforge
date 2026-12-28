@@ -156,6 +156,26 @@ public static class ReforgeUiEndpoints
             return Results.Ok(groups);
         });
 
+        app.MapGet("/api/location-summary", () =>
+        {
+            var summary = store.ReadAll()
+                .GroupBy(x => string.IsNullOrWhiteSpace(x.LocationId) ? string.Empty : x.LocationId!, StringComparer.Ordinal)
+                .Select(group => new
+                {
+                    locationId = group.Key,
+                    recordCount = group.Count(),
+                    latestCapturedAt = group
+                        .Select(x => TryParseDateTimeOffset(x.CapturedAt))
+                        .Where(x => x.HasValue)
+                        .OrderByDescending(x => x)
+                        .FirstOrDefault()
+                })
+                .OrderByDescending(x => x.recordCount)
+                .ToArray();
+
+            return Results.Ok(summary);
+        });
+
         app.MapGet("/api/price-spreads", (int? limit) =>
         {
             var rows = store.Query(new MarketRecordQuery(Limit: 100000));
