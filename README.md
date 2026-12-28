@@ -2,37 +2,44 @@
 
 AFM Reforge is a separate project from the legacy `ian1104/albion-market-helper`.
 
-## Current Architecture
+## Product Goal
+
+Build a Black Market Arbitrage Scanner using market data that the user loads by visiting Albion Online markets in person.
+
+The target comparison is:
+
+- Royal cities: Bridgewatch, Martlock, Thetford, Fort Sterling, and Lymhurst
+- Black Market
+
+The scanner will rank potential Royal City → Black Market opportunities using observed order prices and quantities, verified order semantics, configurable costs, and data freshness. It must not fabricate data for cities the user has not visited.
+
+## Current Runtime Architecture
 
 ```text
 Albion Online
       ↓
 AFMDataClientCore
       ↓
+Packet Capture / Receiver
+      ↓
 AFM Market Response
       ↓
 AFM Reforge Adapter
-      ↓
-MarketRecord
       ↓
 MarketObservation
       ↓
 SQLite
       ↓
-Query
+Query / Grouping / ObservedOrderMetrics
       ↓
-Grouping
-      ↓
-ObservedOrderMetrics
-      ↓
-Pre-Runtime UI
+UI
 ```
 
-The current UI is intentionally observation-centric. It does not commit unresolved Snapshot, History, Trend, recommendation, or global market semantics.
+The runtime host initializes AFM Core, registers the AFM handlers and Reforge's typed market-response subscriptions, and starts packet capture through SharpPcap. G4 is marked PASS only after a real packet-capture callback. G5 and later gates require real market-response and persistence events.
 
-## Pre-Runtime UI
+The UI remains observation-centric. It does not yet claim unresolved Snapshot, History, Trend, market-price, recommendation, or arbitrage semantics as completed functionality.
 
-The App is an ASP.NET Core Minimal API host with a static HTML/JavaScript UI.
+## Run
 
 Run the App and open:
 
@@ -40,11 +47,7 @@ Run the App and open:
 http://localhost:5180/
 ```
 
-The default database is:
-
-```text
-afm-reforge.db
-```
+The default database is `afm-reforge.db`.
 
 Override it with:
 
@@ -58,7 +61,7 @@ For development-only synthetic data, use a separate demo database:
 AFM_REFORGE_DEMO=1
 ```
 
-The demo path is explicitly synthetic and is not enabled by default.
+Demo mode does not start the AFM runtime capture host. Synthetic data is not enabled by default.
 
 ## UI Areas
 
@@ -67,14 +70,22 @@ The demo path is explicitly synthetic and is not enabled by default.
 - Observation Detail
 - Groups
 - Observed Metrics / captured-record visualization
-- Data search and raw-ish record inspection
+- Data search and raw record inspection
+- Runtime Gate
 
-See `docs/pre-runtime-ui-report.md` for the current implementation and runtime-validation checklist.
+## Current Development Status
 
-## Runtime Status
+**Phase 1 — Runtime Integration: implementation in progress.**
 
-Actual Albion runtime validation is still pending.
+- AFM Core initialization: implemented; CI build verified.
+- Typed market subscriptions: implemented against the pinned AFM ReceiverBuilder.
+- Packet capture: SharpPcap host implemented; G4 waits for a real packet callback.
+- Market Response → Observation → SQLite: wired in code; requires live Albion verification.
+- AFM upload authentication and outbound uploads: intentionally disabled in this local collector host until an account-auth integration is provided.
+- Actual PC-room capture and market-response validation: pending.
 
-The next runtime gate is intended to be performed with Albion Online + AFMDataClientCore + Reforge in the PC-room environment.
+**Not implemented yet:** Collection Session, city collection status, freshness classification, arbitrage calculation, transaction-cost model, and scanner ranking.
 
-The Step 4 runtime probe documentation remains under `docs/runtime-probe/`.
+The meanings of Offers / Requests and the AuctionType values must be verified against live packets and the in-game market before trade direction is assigned.
+
+See `README-PC-CAFE.md` for the runtime validation procedure.
