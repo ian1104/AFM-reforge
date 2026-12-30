@@ -34,7 +34,7 @@ $env:ASPNETCORE_URLS = 'http://127.0.0.1:5199'
 # Started from another folder, as Windows does at sign-in.
 $app = Start-Process "$dir\AFMReforge.App.exe" -WorkingDirectory $env:SystemRoot -PassThru
 $window = [IntPtr]::Zero
-foreach ($i in 1..30) { Start-Sleep 1; $window = [Win]::FindWindowW($null, 'AFM Reforge'); if ($window -ne [IntPtr]::Zero) { break } }
+foreach ($i in 1..30) { Start-Sleep 1; $window = [Win]::FindWindowW('AFMReforgeControl', 'AFM Reforge'); if ($window -ne [IntPtr]::Zero) { break } }
 Say "window=$($window -ne [IntPtr]::Zero) alive=$(-not $app.HasExited)"
 if ($window -eq [IntPtr]::Zero) { throw 'no window' }
 Start-Sleep 3
