@@ -3,17 +3,27 @@ using AFMReforge.Core;
 using AFMReforge.Infrastructure;
 using AFMReforge.App;
 
-// The shortcuts made by the installer pass --open to show the screen in the browser.
+// The installer's shortcuts pass --open; "start with Windows" passes --minimized.
 var openBrowser = args.Contains("--open");
-args = args.Where(x => x != "--open").ToArray();
+var startMinimized = args.Contains("--minimized");
+args = args.Where(x => x is not ("--open" or "--minimized")).ToArray();
 var url = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") ?? "http://localhost:5180";
 
-// A second start from the shortcut only shows the screen of the one already running.
-if (openBrowser && IsListening(url))
+// A second start only shows the screen of the one already running.
+if (IsListening(url))
 {
-    Open(url);
+    if (!startMinimized)
+        Browser.Open(url.Split(';')[0]);
     return;
 }
+
+// There is no console window on Windows, so a fatal error has to be shown.
+if (OperatingSystem.IsWindows())
+    AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+    {
+        if (OperatingSystem.IsWindows())
+            ControlWindow.Error("AFM Reforge가 오류로 종료됩니다.\n" + (e.ExceptionObject as Exception)?.Message);
+    };
 
 static bool IsListening(string url)
 {
@@ -27,19 +37,6 @@ static bool IsListening(string url)
     catch (Exception e) when (e is System.Net.Sockets.SocketException or UriFormatException)
     {
         return false;
-    }
-}
-
-static void Open(string url)
-{
-    try
-    {
-        System.Diagnostics.Process.Start(
-            new System.Diagnostics.ProcessStartInfo(url.Split(';')[0]) { UseShellExecute = true });
-    }
-    catch (Exception e)
-    {
-        Console.WriteLine($"Open {url} in a browser. ({e.Message})");
     }
 }
 
@@ -100,6 +97,7 @@ var aodpClient = new HttpClient(new HttpClientHandler { AutomaticDecompression =
 };
 aodpClient.DefaultRequestHeaders.UserAgent.ParseAdd("AFM-Reforge/1.0");
 builder.Services.AddSingleton(settings);
+builder.Services.AddSingleton<AlertWatch>();
 builder.Services.AddSingleton(aodpStore);
 builder.Services.AddSingleton(new AodpFetcher(aodpClient, aodpStore));
 builder.Services.AddSingleton<AodpHostedService>();
@@ -120,7 +118,16 @@ diagnostics.MarkAppProcessStarted();
 app.Lifetime.ApplicationStarted.Register(diagnostics.MarkHttpUiStarted);
 
 if (openBrowser)
-    app.Lifetime.ApplicationStarted.Register(() => Open(url));
+    app.Lifetime.ApplicationStarted.Register(() => Browser.Open(url.Split(';')[0]));
+
+if (OperatingSystem.IsWindows())
+{
+    var window = new ControlWindow(
+        settings, diagnostics, app.Services.GetRequiredService<AlertWatch>(),
+        url, startMinimized, app.Lifetime.StopApplication);
+    app.Lifetime.ApplicationStarted.Register(window.Show);
+    app.Lifetime.ApplicationStopping.Register(window.Close);
+}
 
 if (demoMode)
     DemoDataSeeder.SeedIfEmpty(store);

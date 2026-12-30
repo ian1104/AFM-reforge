@@ -141,8 +141,9 @@ public static class ReforgeUiEndpoints
         // The screen polls this; nothing is calculated until new data has been stored.
         app.MapGet("/api/alerts", (
             string? stamp, bool? premium, bool? focus, decimal? fee, decimal? nutritionFee,
-            bool? flips, bool? crafts, decimal? minProfit, decimal? minPercent, int? maxAge) =>
+            bool? flips, bool? crafts, decimal? minProfit, decimal? minPercent, int? maxAge, AlertWatch watch) =>
         {
+            watch.Seen();
             var current = store.ReadStamp();
             if (current == stamp)
                 return Results.Ok(new { stamp = current, changed = false, alerts = Array.Empty<ProfitAlert>() });

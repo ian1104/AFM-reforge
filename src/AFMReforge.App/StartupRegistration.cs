@@ -16,7 +16,8 @@ public static class StartupRegistration
         if (!OperatingSystem.IsWindows()) return false;
         using var key = Registry.CurrentUser.OpenSubKey(Key);
         return key?.GetValue(Name) is string value
-            && value.Trim('"').Equals(Environment.ProcessPath, StringComparison.OrdinalIgnoreCase);
+            && (value.Trim('"').Equals(Environment.ProcessPath, StringComparison.OrdinalIgnoreCase)
+                || value.StartsWith("\"" + Environment.ProcessPath + "\"", StringComparison.OrdinalIgnoreCase));
     }
 
     public static void Set(bool enabled)
@@ -24,7 +25,7 @@ public static class StartupRegistration
         if (!OperatingSystem.IsWindows() || !Supported) return;
         using var key = Registry.CurrentUser.CreateSubKey(Key);
         if (enabled)
-            key.SetValue(Name, "\"" + Environment.ProcessPath + "\"");
+            key.SetValue(Name, "\"" + Environment.ProcessPath + "\" --minimized");
         else
             key.DeleteValue(Name, throwOnMissingValue: false);
     }

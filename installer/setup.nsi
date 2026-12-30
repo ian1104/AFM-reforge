@@ -23,7 +23,7 @@ SetCompressor /SOLID lzma
   ClearErrors
   FileOpen $0 "$INSTDIR\AFMReforge.App.exe" a
   IfErrors 0 closed_${ID}
-  MessageBox MB_RETRYCANCEL "AFM Reforge가 실행 중입니다. 검은 창을 닫은 뒤 다시 시도를 누르세요." IDRETRY retry_${ID}
+  MessageBox MB_RETRYCANCEL "AFM Reforge가 실행 중입니다. AFM Reforge 창에서 종료한 뒤 다시 시도를 누르세요." IDRETRY retry_${ID}
   Abort
   closed_${ID}:
   FileClose $0

@@ -886,4 +886,4 @@ async function checkAlerts(){
 }
 // A worker keeps the timer running while the game is in front of the browser.
 new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),4000)"],{type:"text/javascript"}))).onmessage=checkAlerts;
-api("/api/item-names").then(n=>{koNames=n}).catch(()=>{}).finally(()=>{loadOverview();checkAlerts()});
+api("/api/item-names").then(n=>{koNames=n}).catch(()=>{}).finally(()=>{if(location.hash==="#settings")setPage("settings");else loadOverview();checkAlerts()});
