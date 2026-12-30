@@ -5,11 +5,12 @@ on:
 permissions:
   contents: write
 jobs:
-  check:
+  release:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 935e631b8074db5609d11b920da35dfd36c84e15
           submodules: recursive
       - uses: actions/setup-dotnet@v4
         with:
@@ -22,18 +23,18 @@ jobs:
           Remove-Item installer/app/*.pdb -ErrorAction SilentlyContinue
           Copy-Item shared/AFMDataClientCore/LICENSE installer/app/LICENSE.txt
           Copy-Item installer/NOTICE.txt installer/app/NOTICE.txt
-          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
-          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress }
-          & $nsis /V2 installer/setup.nsi
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 installer/setup.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: Install, run, photograph, uninstall
+      - name: Draft release (visible only to people who can push)
         shell: pwsh
-        run: ./installer/ui-check.ps1
-      - name: Save pictures
-        if: always()
-        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "ui-check"
-          git config user.email "ui-check@users.noreply.github.com"
-          git add -f ui-shots || exit 0
-          git commit -m "ui-check pictures [skip ci]" && git push origin HEAD:ui-check
+          $notes = @"
+          Windows 64비트 설치 파일입니다. 게임 시장 수집에는 Npcap(https://npcap.com)이 필요합니다.
+          상업적 이용과 유료 배포는 금지됩니다. 라이선스: 설치 폴더의 LICENSE.txt
+          소스: https://github.com/ian1104/AFM-reforge
+          원본: https://github.com/JPCodeCraft/AlbionDataAvalonia , https://github.com/JPCodeCraft/AFMDataClientCore , https://github.com/JPCodeCraft/AFMDataClientMaui
+          "@
+          gh release create v0.1.0 installer/AFM-Reforge-Setup.exe --draft --target 935e631b8074db5609d11b920da35dfd36c84e15 --title "AFM Reforge 0.1.0" --notes $notes
+          if ($LASTEXITCODE -ne 0) { exit 1 }
