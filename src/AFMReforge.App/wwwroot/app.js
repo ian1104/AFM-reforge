@@ -703,8 +703,8 @@ async function loadArbitrage(){
       numCol("profit","순이익",x=>x.profitSilver,x=>'<strong class="'+(x.profitSilver>0?'status-good':'error')+'">'+number(Math.floor(x.profitSilver))+'</strong>'),
       numCol("percent","이익률",x=>x.profitPercent,x=>Number(x.profitPercent).toFixed(1)+'%'),
       numCol("qty","수량",x=>x.amount),
-      numCol("buyAge","판매 주문 조회",x=>x.buyAgeMinutes,x=>ageHtml(x.buyAgeMinutes,staleSellOrder)),
-      numCol("sellAge","암시장 조회",x=>x.sellAgeMinutes,x=>ageHtml(x.sellAgeMinutes,staleBlackMarketOrder))
+      // Same as the craft candidates: one column, sorted by the older of the two lookups.
+      col("age","조회",x=>Math.max(x.buyAgeMinutes,x.sellAgeMinutes),x=>'암시장 '+ageHtml(x.sellAgeMinutes,staleBlackMarketOrder)+'<br>도시 '+ageHtml(x.buyAgeMinutes,staleSellOrder))
     ],candidates,{filter:[query,cityQuery,minPercent,showLosses,premium].join("|")});
   }catch(e){host.innerHTML='<div class="panel empty error">'+esc(e.message)+'</div>';$("arbitrageCoverage").innerHTML=""}
 }
