@@ -291,6 +291,15 @@ public sealed class SqliteMarketObservationStore : IMarketObservationStore, IMar
         return records;
     }
 
+    /// <summary>A cheap value that changes whenever an observation is added or removed.</summary>
+    public string ReadStamp()
+    {
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) || ':' || COALESCE(MAX(rowid), 0) FROM market_observations;";
+        return (string)command.ExecuteScalar()!;
+    }
+
     public IReadOnlyList<StoredMarketObservation> ReadObservations()
     {
         using var connection = OpenConnection();

@@ -7,7 +7,8 @@
 <style>
 :root{--bg:#0b0d12;--panel:#12161e;--panel2:#181d27;--line:#28303d;--text:#e7ebf2;--muted:#8993a3;--accent:#8aa7ff;--good:#72d6a1;--warn:#e2b96f;--danger:#e27b88}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}.side{border-right:1px solid var(--line);padding:24px 16px;background:#0d1016}.brand{font-size:20px;font-weight:750;letter-spacing:-.03em;padding:0 10px 24px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.08em;margin-top:4px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:10px 12px;border-radius:8px}.nav button:hover,.nav button.active{background:var(--panel2);color:var(--text)}.status{position:absolute;bottom:18px;left:16px;right:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-right:6px}.main{min-width:0}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.top h1{font-size:18px;margin:0}.content{padding:28px;max-width:1500px;margin:auto}.page{display:none}.page.active{display:block}.muted{color:var(--muted)}.grid{display:grid;gap:14px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}.card{padding:18px}.card .label{color:var(--muted);font-size:12px}.card .value{font-size:25px;font-weight:700;margin-top:8px}.section{margin-top:24px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section-head h2{font-size:15px;margin:0}.panel{overflow:hidden}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#10141b}tr.clickable:hover{background:var(--panel2);cursor:pointer}.pill{display:inline-flex;padding:3px 7px;border-radius:999px;background:#202838;color:#b9c8ff;font-size:11px}.empty{padding:48px 20px;text-align:center;color:var(--muted)}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.toolbar input,.toolbar select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 9px;min-width:130px}.toolbar button,.action{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 12px}.toolbar button:hover,.action:hover{border-color:#44516a}.detail{display:grid;grid-template-columns:320px 1fr;gap:16px}.kv{display:grid;grid-template-columns:130px 1fr;gap:9px;padding:16px}.kv div:nth-child(odd){color:var(--muted)}.scope{display:grid;gap:10px}.scope-row{display:flex;gap:8px;align-items:flex-start}.scope-row b{width:100px;color:var(--muted);font-size:12px}.list{display:flex;flex-wrap:wrap;gap:6px}.metric-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.metric{padding:14px;background:var(--panel2);border-radius:9px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;margin-top:6px;font-size:18px}.chart{height:250px;padding:12px}.chart svg{width:100%;height:100%;overflow:visible}.back{margin-bottom:14px}.notice{border:1px solid #4a3f27;background:#211c12;color:#d7c69e;border-radius:9px;padding:11px 13px;margin-bottom:16px;font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.item-cell{display:flex;align-items:center;gap:9px;min-width:190px}.item-icon{width:42px;height:42px;object-fit:contain;border-radius:7px;background:#202631;border:1px solid var(--line)}.item-name{font-weight:650}.item-code{display:block;color:var(--muted);font:10px ui-monospace,monospace;margin-top:2px}.data-summary{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.data-summary span{background:var(--panel2);border:1px solid var(--line);padding:7px 10px;border-radius:7px;color:var(--muted);font-size:12px}.data-summary b{color:var(--text)}.help-note{padding:12px 14px;color:var(--muted);font-size:12px;line-height:1.65}.status-good{color:var(--good)!important}.status-warn{color:var(--warn)!important}.raw{white-space:pre-wrap;word-break:break-word}.pagination{display:flex;gap:8px;justify-content:flex-end;padding:12px}.error{color:#ff9aa6}.hide{display:none!important}@media(max-width:950px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:4;border-right:0;border-bottom:1px solid var(--line);padding:12px}.brand{padding:4px 8px 10px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.status{display:none}.content{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:0 18px}}
+button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}.side{border-right:1px solid var(--line);padding:24px 16px 18px;background:#0d1016;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;display:flex;flex-direction:column}.side>*{flex-shrink:0}.brand{font-size:20px;font-weight:750;letter-spacing:-.03em;padding:0 10px 24px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.08em;margin-top:4px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:10px 12px;border-radius:8px}.nav button:hover,.nav button.active{background:var(--panel2);color:var(--text)}.status{margin-top:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-right:6px}.main{min-width:0}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.top h1{font-size:18px;margin:0}.content{padding:28px;max-width:1500px;margin:auto}.page{display:none}.page.active{display:block}.muted{color:var(--muted)}.grid{display:grid;gap:14px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}.card{padding:18px}.card .label{color:var(--muted);font-size:12px}.card .value{font-size:25px;font-weight:700;margin-top:8px}.section{margin-top:24px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section-head h2{font-size:15px;margin:0}.panel{overflow:hidden}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#10141b}tr.clickable:hover{background:var(--panel2);cursor:pointer}.pill{display:inline-flex;padding:3px 7px;border-radius:999px;background:#202838;color:#b9c8ff;font-size:11px}.empty{padding:48px 20px;text-align:center;color:var(--muted)}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.toolbar input,.toolbar select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 9px;min-width:130px}.toolbar button,.action{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 12px}.toolbar button:hover,.action:hover{border-color:#44516a}.detail{display:grid;grid-template-columns:320px 1fr;gap:16px}.kv{display:grid;grid-template-columns:130px 1fr;gap:9px;padding:16px}.kv div:nth-child(odd){color:var(--muted)}.scope{display:grid;gap:10px}.scope-row{display:flex;gap:8px;align-items:flex-start}.scope-row b{width:100px;color:var(--muted);font-size:12px}.list{display:flex;flex-wrap:wrap;gap:6px}.metric-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.metric{padding:14px;background:var(--panel2);border-radius:9px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;margin-top:6px;font-size:18px}.chart{height:250px;padding:12px}.chart svg{width:100%;height:100%;overflow:visible}.back{margin-bottom:14px}.notice{border:1px solid #4a3f27;background:#211c12;color:#d7c69e;border-radius:9px;padding:11px 13px;margin-bottom:16px;font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.item-cell{display:flex;align-items:center;gap:9px;min-width:190px}.item-icon{width:42px;height:42px;object-fit:contain;border-radius:7px;background:#202631;border:1px solid var(--line)}.item-name{font-weight:650}.item-code{display:block;color:var(--muted);font:10px ui-monospace,monospace;margin-top:2px}.data-summary{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.data-summary span{background:var(--panel2);border:1px solid var(--line);padding:7px 10px;border-radius:7px;color:var(--muted);font-size:12px}.data-summary b{color:var(--text)}.help-note{padding:12px 14px;color:var(--muted);font-size:12px;line-height:1.65}.status-good{color:var(--good)!important}.status-warn{color:var(--warn)!important}.raw{white-space:pre-wrap;word-break:break-word}.pagination{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end;padding:12px}.pagination select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:7px 8px}.action:disabled{opacity:.4;cursor:default}.action.selected{border-color:#d9a64a;color:#fff}th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--text)}.error{color:#ff9aa6}.hide{display:none!important}@media(max-width:950px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;z-index:4;border-right:0;border-bottom:1px solid var(--line);padding:12px}.brand{padding:4px 8px 10px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.status{display:none}.content{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:0 18px}}
+.nav-label{display:block;color:var(--muted);font-size:11px;letter-spacing:.06em;padding:14px 10px 4px}#advancedNav summary{cursor:pointer;display:list-item;list-style-position:inside}#advancedNav button{display:block;width:100%}th,td{padding-left:10px!important;padding-right:10px!important}td{white-space:nowrap}th{white-space:normal;word-break:keep-all}@media(max-width:950px){.nav-label{padding:8px 6px;white-space:nowrap}#advancedNav{display:flex}#advancedNav button{width:auto}}
 </style>
 </head>
 <body>
@@ -16,15 +17,27 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
   <div class="brand">AFM Reforge<small>시장 데이터 분석기</small></div>
   <nav class="nav">
     <button data-page="overview" class="active">대시보드</button>
-    <button data-page="observations">수집 기록</button>
-    <button data-page="groups">시장 분류</button>
-    <button data-page="spreads">가격 차이 후보</button>
+    <button data-page="settings">설정 (수집·알림)</button>
+    <span class="nav-label">제작·거래</span>
+    <button data-page="checks">확인 추천</button>
+    <button data-page="candidates">제작 후보</button>
+    <button data-page="basket">장바구니</button>
+    <button data-page="craft">제작 계산</button>
+    <button data-page="trades">도시 간 거래</button>
     <button data-page="arbitrage">암시장 차익 탐색</button>
-    <button data-page="analysis">상세 분석</button>
-    <button data-page="data">원시 데이터</button>
-    <button data-page="diagnostics">진단 정보</button>
+    <button data-page="spreads">가격 차이 후보</button>
+    <span class="nav-label">데이터</span>
+    <button data-page="shared">외부 시세 (AODP)</button>
+    <button data-page="groups">시장 분류</button>
+    <button data-page="observations">수집 기록</button>
+    <details id="advancedNav">
+      <summary class="nav-label">고급</summary>
+      <button data-page="analysis">상세 분석</button>
+      <button data-page="data">원시 데이터</button>
+      <button data-page="diagnostics">진단 정보</button>
+    </details>
   </nav>
-  <div class="status"><span class="dot"></span>Runtime validation pending</div>
+  <div class="status"><span class="dot"></span>실행 검증 대기</div>
 </aside>
 <main class="main">
   <header class="top"><h1 id="title">대시보드</h1><span class="muted mono" id="dbLabel"></span></header>
@@ -48,6 +61,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
 
     <section id="page-groups" class="page">
       <div class="section-head"><h2>시장 데이터 분류</h2><button class="action" onclick="loadGroups()">새로고침</button></div>
+      <div class="toolbar">
+        <label class="muted">분류 <select id="groupCategory" onchange="renderGroups()"></select></label>
+        <label class="muted" id="groupSubLabel">세부 분류 <select id="groupSub" onchange="renderGroups()"></select></label>
+        <label class="muted">티어 <select id="groupTier" onchange="renderGroups()"><option value="">전체</option><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option><option value="4">T4</option><option value="5">T5</option><option value="6">T6</option><option value="7">T7</option><option value="8">T8</option></select></label>
+        <input id="groupItem" placeholder="아이템 이름 또는 코드" oninput="renderGroups()">
+      </div>
       <div id="groupsList"></div>
     </section>
 
@@ -57,17 +76,185 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
     </section>
 
     <section id="page-spreads" class="page">
-      <div class="notice">같은 아이템·품질·인챈트·응답 종류·주문 유형의 도시 간 관측 가격 차이입니다. 순이익이나 거래 추천으로 확정된 값은 아닙니다.</div>
-      <div class="section-head"><h2>도시 간 가격 차이 탐색 후보</h2><button class="action" onclick="loadPriceSpreads()">새로고침</button></div>
+      <div class="notice">같은 아이템·품질끼리 도시별 가장 유리한 가격을 비교합니다. 세금과 운송 위험을 뺀 순이익은 아닙니다.</div>
+      <div class="toolbar">
+        <select id="spreadType" onchange="loadPriceSpreads()"><option value="Offer">판매 주문 (내가 살 수 있는 가격)</option><option value="Request">구매 주문 (내가 바로 팔 수 있는 가격)</option></select>
+        <input id="spreadItem" placeholder="아이템 이름 검색" oninput="renderPriceSpreads()">
+        <button onclick="loadPriceSpreads()">새로고침</button>
+      </div>
       <div id="spreadList"></div>
     </section>
 
+    <section id="page-checks" class="page">
+      <div class="notice">도시에서 사서 암시장에 바로 파는 경우 중, <b>한쪽 이상은 지금 가격</b>이 있고 이익이 날 만한 것입니다. 나머지 쪽은 평소 가격일 수 있습니다. <b>확정된 거래가 아니므로</b> 게임에서 확인해야 합니다. 양쪽 다 방금 직접 조회한 것은 "암시장 차익 탐색"에 나옵니다.</div>
+      <div class="toolbar">
+        <label class="muted">직접 조회 값 <select id="checkFresh" onchange="loadChecks()" style="min-width:90px"><option value="30">30분 이내</option><option value="60" selected>1시간 이내</option><option value="180">3시간 이내</option><option value="720">12시간 이내</option></select></label>
+        <label><input id="checkShared" type="checkbox" checked onchange="loadChecks()" style="min-width:0"> AODP 값 사용</label>
+        <label class="muted">AODP 값 <select id="checkSharedHours" onchange="loadChecks()" style="min-width:90px"><option value="1">1시간 이내</option><option value="3">3시간 이내</option><option value="6" selected>6시간 이내</option><option value="24">24시간 이내</option></select></label>
+        <label><input id="checkPremium" type="checkbox" checked onchange="loadChecks()" style="min-width:0"> 프리미엄 (판매세 4%)</label>
+        <button onclick="loadChecks()">새로 계산</button>
+      </div>
+      <div class="toolbar">
+        <label class="muted">살 도시 <select id="checkWhere" onchange="renderChecks()"><option value="">전체</option></select></label>
+        <label class="muted">최소 예상 순이익 <input id="checkMin" type="number" min="0" value="10000" style="min-width:90px;width:110px" oninput="renderChecks()"></label>
+        <label><input id="checkTraded" type="checkbox" onchange="renderChecks()" style="min-width:0"> 암시장 거래 기록 있는 것만</label>
+        <label><input id="checkOdd" type="checkbox" onchange="renderChecks()" style="min-width:0"> 의심 가격 포함</label>
+        <input id="checkItem" placeholder="아이템 이름" oninput="renderChecks()">
+      </div>
+      <div id="checkWords" class="data-summary"></div>
+      <div id="checkResult"></div>
+    </section>
+
+    <section id="page-shared" class="page">
+      <div class="notice">Albion Data Project에 다른 플레이어들이 올린 값입니다. 늦거나 틀릴 수 있어 제작·차익 계산에는 섞지 않습니다. 설정에서 고른 아이템과 도시만 보입니다.</div>
+      <div class="toolbar">
+        <input id="sharedItem" placeholder="아이템 이름 또는 코드" oninput="renderShared()">
+        <label class="muted">도시 <select id="sharedPlace" onchange="renderShared()"><option value="">전체</option></select></label>
+        <button onclick="runShared()">지금 받아오기</button>
+        <button onclick="loadShared()">새로 고침</button>
+        <span class="muted" data-aodp-status></span>
+      </div>
+      <div id="sharedResult"></div>
+    </section>
+
+    <section id="page-settings" class="page">
+      <div class="panel" style="padding:16px;margin-bottom:14px">
+        <div class="section-head"><h2>알림</h2><span class="muted">바꾸면 바로 저장됩니다.</span></div>
+        <p><label><input id="alertOn" type="checkbox" onchange="saveAlerts()"> <b>수익 알림</b></label> <span class="muted">암시장과 사는 도시를 모두 조회한 품목에서 이익이 새로 생기면 알립니다.</span></p>
+        <p><label><input id="alertPopup" type="checkbox" onchange="saveAlerts()"> 화면 팝업</label>
+          <label><input id="alertSound" type="checkbox" onchange="saveAlerts()"> 알림음</label>
+          <label class="muted">음량 <input id="alertVolume" type="range" min="10" max="100" step="10" onchange="saveAlerts()"></label>
+          <label><input id="alertDesktop" type="checkbox" onchange="toggleDesktopAlerts()"> Windows 알림 (다른 창을 보고 있어도 표시)</label></p>
+        <p><label><input id="alertFlips" type="checkbox" onchange="saveAlerts()"> 완제품 차익</label>
+          <label><input id="alertCrafts" type="checkbox" onchange="saveAlerts()"> 제작</label>
+          <label><input id="alertFocus" type="checkbox" onchange="saveAlerts()"> 제작은 집중 사용 기준</label></p>
+        <p><label class="muted">최소 순이익 <input id="alertMinProfit" type="number" min="0" step="1000" style="width:110px" onchange="saveAlerts()"></label>
+          <label class="muted">최소 이익률 % <input id="alertMinPercent" type="number" min="0" style="width:80px" onchange="saveAlerts()"></label>
+          <label class="muted">최근 조회만 <select id="alertMaxAge" style="min-width:100px" onchange="saveAlerts()"><option value="15">15분 이내</option><option value="30">30분 이내</option><option value="60">1시간 이내</option><option value="180">3시간 이내</option></select></label>
+          <button class="action" onclick="testAlert()">알림 시험</button></p>
+        <p id="alertMessage" class="help-note">AFM Reforge 화면(브라우저 탭)이 열려 있어야 알림이 옵니다. 판매세는 다른 화면의 프리미엄 선택을, 사용료는 제작 화면에 넣은 값을 씁니다.</p>
+      </div>
+      <div class="panel" style="padding:16px;margin-bottom:14px">
+        <div class="section-head"><h2>켜기 · 끄기</h2></div>
+        <p><label><input id="setCapture" type="checkbox"> <b>게임 시장 수집</b></label> <span class="muted">게임에서 연 시장을 읽어 저장합니다.</span></p>
+        <p><label><input id="setAodp" type="checkbox"> <b>AODP 시세 자동 받아오기</b></label>
+          <label class="muted">간격 <select id="setInterval" style="min-width:90px"><option value="10">10분</option><option value="30">30분</option><option value="60">1시간</option><option value="180">3시간</option></select></label></p>
+        <p><label><input id="setStartup" type="checkbox"> <b>Windows를 켤 때 함께 실행</b></label> <span id="setStartupNote" class="muted"></span></p>
+      </div>
+      <div class="panel" style="padding:16px;margin-bottom:14px">
+        <div class="section-head"><h2>AODP에서 받아올 것</h2></div>
+        <p><label class="muted">게임 서버 <select id="setServer"><option value="east">아시아 (East)</option><option value="west">아메리카 (West)</option><option value="europe">유럽 (Europe)</option></select></label></p>
+        <div class="scope">
+          <div class="scope-row"><b>도시</b><div class="list" id="setLocations"></div></div>
+          <div class="scope-row"><b>분류</b><div class="list" id="setGroups"></div></div>
+          <div class="scope-row"><b>무기 종류</b><div class="list" id="setWeapons"></div></div>
+          <div class="scope-row"><b>티어</b><div class="list" id="setTiers"></div></div>
+          <div class="scope-row"><b>인챈트</b><div class="list" id="setEnchants"></div></div>
+        </div>
+        <p class="help-note">무기 종류를 하나도 고르지 않으면 모든 무기입니다. 확인 추천에는 암시장이 사는 장비(무기·방어구 등)만 쓰이며, 암시장을 도시에 포함해야 합니다. 받아올 때 아이템 코드와 도시 이름만 보내고, 수집한 데이터는 올리지 않습니다.</p>
+      </div>
+      <div class="toolbar">
+        <button onclick="saveSettings()">저장</button>
+        <button onclick="saveSettings(true)">저장하고 지금 받아오기</button>
+        <span id="setEstimate" class="muted"></span>
+        <span id="setMessage" class="muted"></span>
+      </div>
+      <div class="muted" data-aodp-status></div>
+    </section>
+
+    <section id="page-candidates" class="page">
+      <div class="notice">암시장이 사는 T4~T8 무기를 모두 계산합니다. 재료는 도시 판매 주문 가격이며, 조회되지 않은 가격은 추정하지 않습니다(AODP 재료값을 켠 경우는 제외). <b>판매 가능</b>은 암시장 구매 주문을 비싼 순서로 채우고 재료를 싼 순서로 살 때 이익이 남는 개수이며, <b>합계 수익</b> 순으로 정렬합니다. 운송 위험과 집중 소모량은 반영하지 않습니다. 행을 누르면 재료 내역을 볼 수 있습니다.</div>
+      <div class="toolbar">
+        <label class="muted">제작 도시 <select id="candCity" onchange="loadCandidates()"><option value="">보너스 도시 (자동)</option></select></label>
+        <label class="muted">재료 구매 <select id="candBuyCity" onchange="loadCandidates()"><option value="">모든 도시 중 최저가</option></select></label>
+        <label class="muted">제작대 사용료 (영양 100당) <input id="candNutrition" type="number" min="0" value="370" style="min-width:90px;width:100px" onchange="loadCandidates()"></label>
+        <label class="muted">기타 비용 (개당 실버) <input id="candFee" type="number" min="0" value="0" style="min-width:90px;width:110px" onchange="loadCandidates()"></label>
+        <label><input id="candPremium" type="checkbox" checked onchange="loadCandidates()" style="min-width:0"> 프리미엄 (판매세 4%)</label>
+        <label><input id="candFocus" type="checkbox" onchange="loadCandidates()" style="min-width:0"> 집중 사용</label>
+        <label title="직접 조회한 판매 주문이 없는 재료만 채웁니다. 24시간 이내 값이며 수량 정보가 없습니다."><input id="candShared" type="checkbox" onchange="loadCandidates()" style="min-width:0"> AODP 재료값 사용</label>
+        <button onclick="loadCandidates()">새로 계산</button>
+      </div>
+      <div class="toolbar">
+        <button id="candViewProfit" class="action" onclick="setCandidateView('profit')">수익 후보</button>
+        <button id="candViewTasks" class="action" onclick="setCandidateView('tasks')">조회 할 일</button>
+        <span id="candProfitOptions">
+          <input id="candItem" placeholder="무기 이름 또는 코드" oninput="renderCandidates()">
+          <label class="muted">최소 순이익 <input id="candMin" type="number" value="0" style="min-width:90px;width:110px" oninput="renderCandidates()"></label>
+          <label><input id="candLosses" type="checkbox" onchange="renderCandidates()" style="min-width:0"> 손실 포함</label>
+        </span>
+      </div>
+      <div id="candSummary" class="data-summary" style="margin-bottom:10px"></div>
+      <div id="candResult"></div>
+    </section>
+
+    <section id="page-basket" class="page">
+      <div class="toolbar">
+        <button id="basketTabFlip" class="action" onclick="setBasketTab('flip')">암시장 장바구니</button>
+        <button id="basketTabCraft" class="action" onclick="setBasketTab('craft')">제작 장바구니</button>
+        <label><input id="basketPremium" type="checkbox" checked onchange="writePremium(this.checked);loadBasket()" style="min-width:0"> 프리미엄 (판매세 4%)</label>
+        <button onclick="loadBasket()">새로 계산</button>
+        <button onclick="clearBasket()">비우기</button>
+      </div>
+      <div id="basketCraftOptions" class="toolbar">
+        <label class="muted">제작 도시 <select id="basketCity" onchange="loadBasket()"><option value="">보너스 도시 (자동)</option></select></label>
+        <label class="muted">재료 구매 <select id="basketBuyCity" onchange="loadBasket()"><option value="">모든 도시 중 최저가</option></select></label>
+        <label class="muted">제작대 사용료 (영양 100당) <input id="basketNutrition" type="number" min="0" value="370" style="min-width:90px;width:100px" onchange="loadBasket()"></label>
+        <label class="muted">기타 비용 (개당 실버) <input id="basketFee" type="number" min="0" value="0" style="min-width:90px;width:110px" onchange="loadBasket()"></label>
+        <label><input id="basketFocus" type="checkbox" onchange="loadBasket()" style="min-width:0"> 집중 사용</label>
+        <label><input id="basketShared" type="checkbox" onchange="loadBasket()" style="min-width:0"> AODP 재료값 사용</label>
+      </div>
+      <div id="basketNotice" class="notice"></div>
+      <div id="basketSummary" class="data-summary" style="margin-bottom:10px"></div>
+      <div id="basketResult"></div>
+    </section>
+
+    <section id="page-craft" class="page">
+      <div class="notice">재료를 도시 판매 주문에서 사서 만들고, 칼레온 암시장의 일반 품질 구매 주문에 팔 때의 계산입니다. 조회되지 않은 가격은 추정하지 않습니다. 운송 위험은 반영하지 않습니다.</div>
+      <div class="toolbar">
+        <input id="craftItem" list="craftItemList" placeholder="무기 이름 또는 코드" style="min-width:260px" onchange="loadCraft()">
+        <datalist id="craftItemList"></datalist>
+        <select id="craftEnchant" onchange="loadCraft()"><option value="0">.0</option><option value="1">.1</option><option value="2">.2</option><option value="3">.3</option><option value="4">.4</option></select>
+        <label class="muted">제작 도시 <select id="craftCity" onchange="loadCraft()"><option value="">보너스 도시 (자동)</option></select></label>
+        <label class="muted">재료 구매 <select id="craftBuyCity" onchange="loadCraft()"><option value="">모든 도시 중 최저가</option></select></label>
+        <label class="muted">제작대 사용료 (영양 100당) <input id="craftNutrition" type="number" min="0" value="370" style="min-width:90px;width:100px" onchange="loadCraft()"></label>
+        <label class="muted">기타 비용 (개당 실버) <input id="craftFee" type="number" min="0" value="0" style="min-width:90px;width:110px" onchange="loadCraft()"></label>
+        <label><input id="craftPremium" type="checkbox" checked onchange="loadCraft()" style="min-width:0"> 프리미엄 (판매세 4%)</label>
+        <label><input id="craftFocus" type="checkbox" onchange="loadCraft()" style="min-width:0"> 집중 사용</label>
+        <label title="직접 조회한 판매 주문이 없는 재료만 채웁니다. 24시간 이내 값이며 수량 정보가 없습니다."><input id="craftShared" type="checkbox" onchange="loadCraft()" style="min-width:0"> AODP 재료값 사용</label>
+        <button onclick="loadCraft()">계산</button>
+      </div>
+      <div class="toolbar"><label class="muted">암시장 구매 주문이 조회된 무기 <select id="craftWanted" style="min-width:260px"></select></label></div>
+      <div id="craftResult"></div>
+    </section>
+
+    <section id="page-trades" class="page">
+      <div class="notice">한 시장에서 사서 다른 시장에 팔 때의 순이익입니다. 아이템·품질마다 가장 이익이 큰 경로 하나를 보여줍니다. 운송 위험은 반영하지 않습니다.</div>
+      <div class="toolbar">
+        <label class="muted">사는 곳 <select id="tradeFrom" onchange="loadTrades()"><option value="">모든 도시</option></select></label>
+        <label class="muted">사는 방법 <select id="tradeBuy" onchange="loadTrades()"><option value="instant">구매 (판매 주문을 바로 삼)</option><option value="order">구매 주문 (내가 걸고 대기)</option></select></label>
+        <label class="muted">파는 곳 <select id="tradeTo" onchange="loadTrades()"><option value="">모든 시장</option></select></label>
+        <label class="muted">파는 방법 <select id="tradeSell" onchange="loadTrades()"><option value="instant">판매 (구매 주문에 바로 팜)</option><option value="order">판매 주문 (내가 올리고 대기)</option></select></label>
+      </div>
+      <div class="toolbar">
+        <label class="muted">분류 <select id="tradeCategory" onchange="renderTrades()"></select></label>
+        <label class="muted">티어 <select id="tradeTier" onchange="renderTrades()"><option value="">전체</option><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option><option value="4">T4</option><option value="5">T5</option><option value="6">T6</option><option value="7">T7</option><option value="8">T8</option></select></label>
+        <input id="tradeItem" placeholder="아이템 이름 또는 코드" oninput="renderTrades()">
+        <label class="muted">최소 이익률 (%) <input id="tradeMin" type="number" min="0" value="0" style="min-width:70px;width:80px" oninput="renderTrades()"></label>
+        <label><input id="tradePremium" type="checkbox" checked onchange="loadTrades()" style="min-width:0"> 프리미엄 (판매세 4%)</label>
+        <label><input id="tradeLosses" type="checkbox" onchange="loadTrades()" style="min-width:0"> 손해 보는 조합도 보기</label>
+        <button onclick="loadTrades()">새로고침</button>
+      </div>
+      <div id="tradeWarning" class="notice" style="display:none">내 주문을 거는 방식은 <b>추정치</b>입니다. 현재 가장 좋은 주문보다 1실버 유리한 가격으로 계산하며, 체결된다는 보장이 없습니다. 주문 등록 수수료 2.5%를 포함합니다.</div>
+      <div id="tradeSummary" class="data-summary" style="margin-bottom:10px"></div>
+      <div id="tradeResult"></div>
+    </section>
+
     <section id="page-arbitrage" class="page">
-      <div class="notice">이 화면은 로얄 도시와 암시장에서 실제로 수집된 같은 아이템의 관측 가격을 비교합니다. 표시된 차이는 순이익이 아니며, 주문 체결 가능성·세금·수수료·운송 위험은 아직 반영하지 않습니다.</div>
+      <div class="notice">도시의 판매 주문에서 사서 칼레온 암시장의 구매 주문에 팔 때의 순이익입니다. 판매세는 반영하고 운송 위험은 반영하지 않습니다.</div>
       <div class="panel" style="padding:16px;margin-bottom:14px">
         <strong>사용 방법</strong>
         <ol style="margin:9px 0 0;padding-left:20px;color:var(--muted);line-height:1.8">
-          <li>게임에서 각 로얄 도시의 시장을 열어 아이템 목록을 충분히 불러옵니다.</li>
+          <li>게임에서 도시 시장(로얄 도시·칼레온 일반 시장)의 <b style="color:var(--text)">판매 주문</b>을 열어 봅니다.</li>
           <li>칼레온의 <b style="color:var(--text)">암시장</b>도 열어 데이터를 수집합니다. 칼레온 일반 시장과 암시장은 서로 다른 장소입니다.</li>
           <li>아이템은 이름 일부나 코드로, 도시는 한글·영문 이름 또는 Location ID로 검색합니다. 예: axe, battleaxe, 칼레온, 3005.</li>
           <li>결과가 없다면 아래 도시별 수집 현황과 Location ID를 먼저 확인합니다.</li>
@@ -89,7 +276,9 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
         <datalist id="arbCitySuggestions">
           <option value="브릿지워치" label="Bridgewatch · 2004"></option><option value="마트록" label="Martlock · 3008"></option><option value="더트포드" label="Thetford · 7"></option><option value="포트 스털링" label="Fort Sterling · 4002"></option><option value="림허스트" label="Lymhurst · 1002"></option><option value="암시장" label="Black Market · 3003"></option><option value="칼레온" label="Caerleon · 3005"></option><option value="브레실리엔" label="Brecilien · 5003"></option>
         </datalist>
-        <input id="arbMinPercent" type="number" min="0" step="0.5" value="0" placeholder="최소 차이율 (%)" style="max-width:170px">
+        <input id="arbMinPercent" type="number" min="0" step="0.5" value="0" placeholder="최소 이익률 (%)" style="max-width:170px">
+        <label><input id="arbPremium" type="checkbox" checked onchange="savePremium()" style="min-width:0"> 프리미엄 (판매세 4%)</label>
+        <label><input id="arbShowLosses" type="checkbox" onchange="loadArbitrage()" style="min-width:0"> 손해 보는 조합도 보기</label>
         <button onclick="loadArbitrage()">검색</button>
         <button onclick="clearArbitrage()">조건 초기화</button>
       </div>
@@ -102,12 +291,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
       <div class="toolbar">
         <input id="fItem" placeholder="아이템 코드 (정확히 입력)">
         <input id="fLocation" placeholder="도시 코드">
-        <input id="fQuality" type="number" min="0" placeholder="품질">
-        <input id="fEnchant" type="number" min="0" placeholder="인챈트">
-        <select id="fResponse"><option value="">응답 종류</option><option>Offers</option><option>Requests</option><option>LoadoutOffers</option></select>
+        <select id="fQuality"><option value="">품질 전체</option><option value="1">일반</option><option value="2">좋음</option><option value="3">뛰어남</option><option value="4">우수함</option><option value="5">걸작</option></select>
+        <select id="fEnchant"><option value="">인챈트 전체</option><option value="0">.0</option><option value="1">.1</option><option value="2">.2</option><option value="3">.3</option><option value="4">.4</option></select>
+        <select id="fResponse"><option value="">응답 종류</option><option value="Offers">판매 주문 조회</option><option value="Requests">구매 주문 조회</option><option value="LoadoutOffers">장비 세트 판매 주문 조회</option></select>
         <input id="fObservation" placeholder="관측 ID">
-        <input id="fFrom" type="datetime-local" title="From">
-        <input id="fTo" type="datetime-local" title="To">
+        <input id="fFrom" type="datetime-local" title="시작 시각">
+        <input id="fTo" type="datetime-local" title="끝 시각">
         <button onclick="loadData(0)">검색</button>
         <button onclick="clearFilters()">초기화</button>
       </div>
@@ -125,5 +314,6 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
 
 <script src="/app.js" defer></script>
 
+<div id="popups" style="position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:8px;width:340px;max-height:80vh;overflow:auto"></div>
 </body>
 </html>

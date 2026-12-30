@@ -64,6 +64,21 @@ public sealed class ObservedPriceSpreadAnalyzerTests
         Assert.Empty(new ObservedPriceSpreadAnalyzer().Analyze(rows));
     }
 
+    [Fact]
+    public void ComparesTheBestPriceOfEachCity()
+    {
+        var rows = new[]
+        {
+            Row(1, "CITY_A", 100, "2026-12-28T01:00:00Z"),
+            Row(2, "CITY_B", 150, "2026-12-28T01:00:00Z"),
+            Row(3, "CITY_B", 999999, "2026-12-28T01:00:00Z")
+        };
+
+        var result = Assert.Single(new ObservedPriceSpreadAnalyzer().Analyze(rows));
+
+        Assert.Equal(150m, result.HighestObservedUnitPriceSilver);
+    }
+
     private static MarketRecordView Row(
         long id,
         string location,

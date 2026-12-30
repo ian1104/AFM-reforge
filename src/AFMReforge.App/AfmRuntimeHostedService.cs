@@ -36,12 +36,17 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
     private CancellationTokenSource? _lifetimeCancellation;
     private Task? _runtimeStartupTask;
     private bool _disposed;
+    private readonly SettingsStore _settings;
+    private readonly SemaphoreSlim _captureSwitch = new(1, 1);
 
     public AfmRuntimeHostedService(
         AfmMarketAdapter adapter,
         MarketProcessing processing,
-        RuntimeDiagnosticsState diagnostics)
+        RuntimeDiagnosticsState diagnostics,
+        SettingsStore settings)
     {
+        _settings = settings;
+        _settings.Changed += OnSettingsChanged;
         _adapter = adapter;
         _processing = processing;
         _diagnostics = diagnostics;
@@ -60,9 +65,9 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
         try
         {
             _referenceClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            _publicClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            _afmClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            _backendClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            _publicClient = new HttpClient(new BlockedUploadHandler());
+            _afmClient = new HttpClient(new BlockedUploadHandler());
+            _backendClient = new HttpClient(new BlockedUploadHandler());
 
             var referenceDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -94,7 +99,7 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
             _diagnostics.MarkAfmCoreInitialized();
 
             _receiver = _adapter.BuildConfiguredReceiver(_core);
-            await StartPacketCaptureAsync(cancellationToken);
+            await ApplyCaptureSettingAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -112,6 +117,47 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
                 _diagnostics.MarkGateFailure(gate, exception);
             }
             _diagnostics.MarkError(exception);
+        }
+    }
+
+    private void OnSettingsChanged()
+    {
+        var token = _lifetimeCancellation?.Token ?? CancellationToken.None;
+        _ = Task.Run(async () =>
+        {
+            try { await ApplyCaptureSettingAsync(token); }
+            catch (OperationCanceledException) { }
+            catch (Exception exception) { _diagnostics.MarkError(exception); }
+        }, token);
+    }
+
+    /// <summary>Opens or closes the capture devices to match the on/off switch.</summary>
+    private async Task ApplyCaptureSettingAsync(CancellationToken cancellationToken)
+    {
+        await _captureSwitch.WaitAsync(cancellationToken);
+        try
+        {
+            if (_receiver is null)
+                return;
+
+            bool open;
+            lock (_deviceGate)
+                open = _devices.Count > 0;
+
+            if (_settings.Current.CaptureEnabled && !open)
+            {
+                await StartPacketCaptureAsync(cancellationToken);
+            }
+            else if (!_settings.Current.CaptureEnabled && open)
+            {
+                DisposeCaptureDevices();
+                Volatile.Write(ref _selectedDevice, null);
+                Interlocked.Exchange(ref _captureEventObserved, 0);
+            }
+        }
+        finally
+        {
+            _captureSwitch.Release();
         }
     }
 
@@ -270,6 +316,7 @@ public sealed class AfmRuntimeHostedService : IHostedService, IDisposable
         if (_disposed) return;
         _disposed = true;
         _adapter.MarketResponseObserved -= OnMarketResponseObserved;
+        _settings.Changed -= OnSettingsChanged;
         _lifetimeCancellation?.Cancel();
         DisposeCaptureDevices();
         _lifetimeCancellation?.Dispose();

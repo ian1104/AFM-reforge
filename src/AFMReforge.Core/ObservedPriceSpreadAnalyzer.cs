@@ -61,12 +61,15 @@ public sealed class ObservedPriceSpreadAnalyzer
                     var prices = latestRows
                         .Select(x => decimal.Parse(x.UnitPriceSilver!, System.Globalization.CultureInfo.InvariantCulture))
                         .ToArray();
+                    // The best price in each city: cheapest to buy, or highest to sell into.
+                    var best = itemGroup.Key.AuctionType!.Equals("Offer", StringComparison.OrdinalIgnoreCase)
+                        ? prices.Min()
+                        : prices.Max();
                     return new
                     {
                         LocationId = locationGroup.Key,
                         LatestAt = latestAt,
-                        MinPrice = prices.Min(),
-                        MaxPrice = prices.Max(),
+                        Price = best,
                         Count = latestRows.Length
                     };
                 })
@@ -75,10 +78,10 @@ public sealed class ObservedPriceSpreadAnalyzer
             if (latestByLocation.Length < 2)
                 continue;
 
-            var lowest = latestByLocation.OrderBy(x => x.MinPrice).First();
-            var highest = latestByLocation.OrderByDescending(x => x.MaxPrice).First();
-            var spread = highest.MaxPrice - lowest.MinPrice;
-            decimal? percent = lowest.MinPrice == 0m ? null : spread / lowest.MinPrice * 100m;
+            var lowest = latestByLocation.OrderBy(x => x.Price).First();
+            var highest = latestByLocation.OrderByDescending(x => x.Price).First();
+            var spread = highest.Price - lowest.Price;
+            decimal? percent = lowest.Price == 0m ? null : spread / lowest.Price * 100m;
 
             results.Add(new ObservedPriceSpreadCandidate(
                 itemGroup.Key.ItemTypeId!,
@@ -88,9 +91,9 @@ public sealed class ObservedPriceSpreadAnalyzer
                 itemGroup.Key.AuctionType!,
                 latestByLocation.Length,
                 lowest.LocationId,
-                lowest.MinPrice,
+                lowest.Price,
                 highest.LocationId,
-                highest.MaxPrice,
+                highest.Price,
                 spread,
                 percent,
                 latestByLocation.Max(x => x.LatestAt),
