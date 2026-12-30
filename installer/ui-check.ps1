@@ -3,9 +3,8 @@ New-Item -ItemType Directory -Force ui-shots | Out-Null
 $log = 'ui-shots/result.txt'
 function Say($text) { $text | Tee-Object -FilePath $log -Append }
 
-Add-Type -ReferencedAssemblies System.Drawing.Common, System.Drawing.Primitives -TypeDefinition @'
+Add-Type -TypeDefinition @'
 using System;
-using System.Drawing;
 using System.Runtime.InteropServices;
 public static class Win {
   [StructLayout(LayoutKind.Sequential)] public struct Rect { public int L, T, R, B; }
@@ -14,17 +13,18 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr w, IntPtr dc, uint flags);
   [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr w, uint m, IntPtr wp, IntPtr lp);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
-  public static void Shot(IntPtr w, string path) {
-    Rect r; GetWindowRect(w, out r);
-    using (var b = new Bitmap(r.R - r.L, r.B - r.T))
-    using (var g = Graphics.FromImage(b)) {
-      var dc = g.GetHdc(); PrintWindow(w, dc, 2); g.ReleaseHdc(dc);
-      b.Save(path);
-    }
-  }
 }
 '@
 [Win]::SetProcessDPIAware() | Out-Null
+Add-Type -AssemblyName System.Drawing
+function Shot($w, $path) {
+  $r = New-Object Win+Rect
+  [Win]::GetWindowRect($w, [ref]$r) | Out-Null
+  $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
+  $g = [System.Drawing.Graphics]::FromImage($b)
+  $dc = $g.GetHdc(); [Win]::PrintWindow($w, $dc, 2) | Out-Null; $g.ReleaseHdc($dc)
+  $b.Save($path); $g.Dispose(); $b.Dispose()
+}
 
 $setup = Start-Process installer/AFM-Reforge-Setup.exe -ArgumentList '/S' -PassThru -Wait
 $dir = "$env:LOCALAPPDATA\Programs\AFM Reforge"
@@ -38,16 +38,16 @@ foreach ($i in 1..30) { Start-Sleep 1; $window = [Win]::FindWindowW($null, 'AFM 
 Say "window=$($window -ne [IntPtr]::Zero) alive=$(-not $app.HasExited)"
 if ($window -eq [IntPtr]::Zero) { throw 'no window' }
 Start-Sleep 3
-[Win]::Shot($window, "$PWD/ui-shots/1-start.png")
+(Shot $window "$PWD/ui-shots/1-start.png")
 Say "web=$((Invoke-WebRequest http://127.0.0.1:5199/index.html -UseBasicParsing).StatusCode) script=$((Invoke-WebRequest http://127.0.0.1:5199/app.js -UseBasicParsing).StatusCode)"
 
 function Click($x, $y) { [Win]::PostMessageW($window, 0x0202, [IntPtr]::Zero, [IntPtr]($y * 65536 + $x)) | Out-Null; Start-Sleep 2 }
 Click 396 187   # AODP switch on
-[Win]::Shot($window, "$PWD/ui-shots/2-aodp-on.png")
+(Shot $window "$PWD/ui-shots/2-aodp-on.png")
 Click 396 117   # capture switch
 [Win]::PostMessageW($window, 0x0100, [IntPtr]9, [IntPtr]::Zero) | Out-Null
 Start-Sleep 2
-[Win]::Shot($window, "$PWD/ui-shots/3-capture-toggled-focus.png")
+(Shot $window "$PWD/ui-shots/3-capture-toggled-focus.png")
 
 Click 386 402   # quit button
 $dialog = [Win]::FindWindowW('#32770', 'AFM Reforge')
