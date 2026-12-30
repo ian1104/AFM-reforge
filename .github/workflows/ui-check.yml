@@ -23,6 +23,7 @@ jobs:
           Remove-Item installer/app/*.pdb -ErrorAction SilentlyContinue
           Copy-Item shared/AFMDataClientCore/LICENSE installer/app/LICENSE.txt
           Copy-Item installer/NOTICE.txt installer/app/NOTICE.txt
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 installer/setup.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Draft release (visible only to people who can push)
