@@ -1,2 +1,8 @@
 install exit=0 exe=True shortcut=True
 window=False alive=True
+install exit=0 exe=True shortcut=True
+window=True alive=True
+web=200 script=200
+confirm=True
+closed=True
+uninstall exe-left=False data-kept=True
